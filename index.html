@@ -98,6 +98,22 @@
       outline: 2px solid #a855f7;
       background-color: rgba(168, 85, 247, 0.1);
     }
+    body.admin-active [data-logo-slot] {
+      outline: 2px dashed #c084fc;
+      cursor: pointer;
+    }
+
+    /* Section événement masquée pour les visiteurs */
+    section[data-event-hidden="true"] {
+      display: none;
+    }
+
+    /* En Mode Admin, la section masquée reste visible en aperçu atténué pour pouvoir la modifier */
+    body.admin-active section[data-event-hidden="true"] {
+      display: block;
+      opacity: 0.45;
+      outline: 2px dashed rgba(251, 191, 36, 0.7);
+    }
 
     ::-webkit-scrollbar {
       width: 8px;
@@ -116,23 +132,29 @@
 </head>
 <body class="tactical-grid antialiased selection:bg-neonViolet selection:text-white">
 
-  <!-- ==================== BARRE ADMIN FLOTTANTE (INVISIBLE AUX VISITEURS) ==================== -->
-  <div id="admin-toolbar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-4xl rounded-2xl bg-[#130d21]/95 backdrop-blur-xl border-2 border-neonViolet shadow-purpleStrong p-3 sm:p-4">
+  <!-- ==================== BARRE ADMIN FLOTTANTE ==================== -->
+  <div id="admin-toolbar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] w-[95%] max-w-6xl rounded-2xl bg-[#130d21]/95 backdrop-blur-xl border-2 border-neonViolet shadow-purpleStrong p-3 sm:p-4">
     <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
         <div>
           <p class="font-display text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Mode Admin Actif</p>
-          <p id="admin-status-msg" class="text-[11px] text-purple-300">Clique sur n'importe quel texte pour le modifier.</p>
+          <p id="admin-status-msg" class="text-[11px] text-purple-300">Clique sur un texte ou utilise "Changer Logo" puis "Publier sur le site".</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" id="admin-toggle-event-btn" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-xs font-tactical font-bold uppercase tracking-wider text-amber-200 cursor-pointer">
+          Masquer Événement
+        </button>
         <button type="button" id="admin-add-row-btn" class="px-3 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-200 cursor-pointer">
           + Ligne Tableau Joules
         </button>
-        <button type="button" id="admin-change-logo-btn" class="px-3 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-200 cursor-pointer">
+        <button type="button" id="admin-change-logo-btn" class="px-3 py-2 rounded-xl bg-neonPurple/30 hover:bg-neonPurple/50 border border-neonViolet text-xs font-tactical font-bold uppercase tracking-wider text-white cursor-pointer">
           Changer Logo
+        </button>
+        <button type="button" id="admin-reset-logo-btn" class="px-3 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-gray-300 cursor-pointer">
+          Logo Défaut
         </button>
         <input type="file" id="admin-logo-input" accept="image/*" class="hidden" />
         <button type="button" id="admin-publish-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-void font-display font-extrabold text-xs uppercase tracking-wider shadow-lg cursor-pointer">
@@ -149,9 +171,9 @@
   <header class="sticky top-0 z-50 w-full bg-void/90 backdrop-blur-xl border-b border-steel">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex items-center justify-between h-16 sm:h-20">
-        <!-- Logo SVG Pieuvre + Titre -->
+        <!-- Logo + Titre -->
         <a href="#accueil" class="flex items-center gap-3 group focus:outline-none">
-          <div class="w-11 h-11 rounded-xl bg-anthracite border border-neonPurple/50 flex items-center justify-center shadow-purpleGlow group-hover:border-neonViolet transition overflow-hidden">
+          <div id="nav-logo-container" data-logo-slot="true" title="Logo Rush and Die" class="w-11 h-11 rounded-xl bg-anthracite border border-neonPurple/50 flex items-center justify-center shadow-purpleGlow group-hover:border-neonViolet transition overflow-hidden">
             <img id="nav-custom-logo" src="" alt="Logo Rush and Die" class="hidden w-full h-full object-contain" />
             <svg id="nav-default-svg" viewBox="0 0 80 80" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <defs>
@@ -184,8 +206,8 @@
         <nav class="hidden lg:flex items-center gap-6">
           <a href="#accueil" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Accueil</a>
           <a href="#association" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">L'Association</a>
-          <a href="#evenement" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Prochain Événement</a>
-          <a href="#modes" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Modes de Jeu</a>
+          <a href="#evenement" data-event-nav="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Prochain Événement</a>
+          <a href="#modes" data-event-nav="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Modes de Jeu</a>
           <a href="#reglement" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Règlement &amp; Sécurité</a>
           <a href="#inscription" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Inscription / Contact</a>
         </nav>
@@ -223,8 +245,8 @@
     <div id="mobile-menu" class="hidden lg:hidden bg-abyss/98 border-b border-steel px-4 pt-2 pb-5 space-y-2">
       <a href="#accueil" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Accueil</a>
       <a href="#association" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">L'Association</a>
-      <a href="#evenement" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Prochain Événement</a>
-      <a href="#modes" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Modes de Jeu</a>
+      <a href="#evenement" data-event-nav="true" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Prochain Événement</a>
+      <a href="#modes" data-event-nav="true" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Modes de Jeu</a>
       <a href="#reglement" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Règlement &amp; Sécurité</a>
       <a href="#inscription" class="mobile-nav-link block px-4 py-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonViolet text-center font-tactical text-base font-bold uppercase tracking-wider text-white">Inscription / Contact</a>
       <div class="pt-2 flex items-center justify-center gap-4">
@@ -242,7 +264,6 @@
 
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <!-- Colonne Gauche : Contenu -->
           <div class="lg:col-span-7 text-center lg:text-left space-y-6">
             <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-anthracite border border-neonViolet/40 text-purple-300 font-tactical text-xs sm:text-sm font-bold uppercase tracking-widest shadow-purpleGlow">
               <span class="w-2 h-2 rounded-full bg-neonViolet animate-ping"></span>
@@ -260,7 +281,6 @@
               L'adrénaline du terrain, l'esprit d'équipe et le fair-play avant tout. Rejoignez notre escouade pour des scénarios dynamiques où chaque mouvement compte : avancez vite, couvrez vos alliés et vivez l'airsoft autrement.
             </p>
 
-            <!-- Boutons d'action -->
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
               <a href="#inscription" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-display font-bold text-sm sm:text-base uppercase tracking-wider shadow-purpleStrong transition transform hover:-translate-y-0.5 text-center">
                 S'inscrire à la prochaine partie
@@ -270,7 +290,6 @@
               </button>
             </div>
 
-            <!-- Indicateurs clés -->
             <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-6 max-w-lg mx-auto lg:mx-0">
               <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
                 <div data-editable="true" class="font-display text-lg sm:text-xl font-extrabold text-white">09h–17h</div>
@@ -287,7 +306,6 @@
             </div>
           </div>
 
-          <!-- Colonne Droite : Emblème SVG détaillé Pieuvre Violette Tactique -->
           <div class="lg:col-span-5 flex justify-center">
             <div class="relative w-full max-w-md rounded-3xl hud-card p-6 sm:p-8 shadow-purpleGlow">
               <div class="flex items-center justify-between text-xs font-mono text-gray-400 mb-4">
@@ -295,7 +313,7 @@
                 <span data-editable="true" class="px-2.5 py-0.5 rounded-full bg-void border border-neonPurple/40 text-purple-300">EMBLÈME OFFICIEL</span>
               </div>
 
-              <div class="relative mx-auto w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-[#171226] via-[#0d0b14] to-void border-2 border-neonViolet/60 flex items-center justify-center shadow-purpleStrong overflow-hidden">
+              <div id="hero-logo-container" data-logo-slot="true" title="Logo Rush and Die" class="relative mx-auto w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-[#171226] via-[#0d0b14] to-void border-2 border-neonViolet/60 flex items-center justify-center shadow-purpleStrong overflow-hidden">
                 <img id="hero-custom-logo" src="" alt="Emblème Rush and Die" class="hidden w-full h-full object-contain p-3 kraken-float" />
                 <svg id="hero-default-svg" viewBox="0 0 320 320" class="w-full h-full kraken-float" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Pieuvre Violette Tactique Rush and Die">
                   <defs>
@@ -450,7 +468,7 @@
     </section>
 
     <!-- ==================== 4. PROCHAIN ÉVÉNEMENT & MODES DE JEU ==================== -->
-    <section id="evenement" class="py-16 sm:py-24 border-t border-steel">
+    <section id="evenement" data-event-hidden="false" class="py-16 sm:py-24 border-t border-steel">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="rounded-3xl hud-card p-6 sm:p-10 shadow-purpleGlow mb-16">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-8 border-b border-steel">
@@ -615,7 +633,6 @@
           </div>
         </div>
 
-        <!-- Règles essentielles de sécurité -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <div class="p-5 rounded-2xl bg-anthracite border border-steel">
             <div data-editable="true" class="font-display text-sm font-bold text-neonViolet uppercase mb-1.5">1. Lunettes Obligatoires</div>
@@ -929,7 +946,34 @@
         modalRegisterLink.addEventListener('click', () => discordModal.classList.add('hidden'));
       }
 
-      // 3. Système Admin Direct (Publication sur GitHub sans ouvrir GitHub)
+      // 3. Gestion Masquer / Afficher l'événement
+      const eventSection = document.getElementById('evenement');
+      const adminToggleEventBtn = document.getElementById('admin-toggle-event-btn');
+
+      function syncEventVisibilityUI() {
+        if (!eventSection || !adminToggleEventBtn) return;
+        const isHidden = eventSection.getAttribute('data-event-hidden') === 'true';
+        adminToggleEventBtn.textContent = isHidden ? 'Afficher Événement' : 'Masquer Événement';
+        document.querySelectorAll('[data-event-nav="true"]').forEach((navLink) => {
+          navLink.classList.toggle('hidden', isHidden);
+        });
+      }
+
+      syncEventVisibilityUI();
+
+      if (adminToggleEventBtn && eventSection) {
+        adminToggleEventBtn.addEventListener('click', () => {
+          const currentlyHidden = eventSection.getAttribute('data-event-hidden') === 'true';
+          const nextHidden = !currentlyHidden;
+          eventSection.setAttribute('data-event-hidden', String(nextHidden));
+          syncEventVisibilityUI();
+          adminStatusMsg.textContent = nextHidden
+            ? 'Événement masqué pour les visiteurs. Clique sur "Publier sur le site" pour enregistrer.'
+            : 'Événement visible pour les visiteurs. Clique sur "Publier sur le site" pour enregistrer.';
+        });
+      }
+
+      // 4. Système Admin Direct (Publication sur GitHub sans ouvrir GitHub)
       const adminToolbar = document.getElementById('admin-toolbar');
       const adminStatusMsg = document.getElementById('admin-status-msg');
       const openAdminLoginBtn = document.getElementById('open-admin-login-btn');
@@ -943,11 +987,74 @@
       const adminLogoutBtn = document.getElementById('admin-logout-btn');
       const adminAddRowBtn = document.getElementById('admin-add-row-btn');
       const adminChangeLogoBtn = document.getElementById('admin-change-logo-btn');
+      const adminResetLogoBtn = document.getElementById('admin-reset-logo-btn');
       const adminLogoInput = document.getElementById('admin-logo-input');
+
+      function applyCustomLogo(dataUrl) {
+        ['nav', 'hero'].forEach((prefix) => {
+          const img = document.getElementById(`${prefix}-custom-logo`);
+          const svg = document.getElementById(`${prefix}-default-svg`);
+          if (img && svg) {
+            img.src = dataUrl;
+            img.setAttribute('src', dataUrl);
+            img.classList.remove('hidden');
+            svg.classList.add('hidden');
+          }
+        });
+      }
+
+      function resetDefaultLogo() {
+        ['nav', 'hero'].forEach((prefix) => {
+          const img = document.getElementById(`${prefix}-custom-logo`);
+          const svg = document.getElementById(`${prefix}-default-svg`);
+          if (img && svg) {
+            img.src = '';
+            img.setAttribute('src', '');
+            img.classList.add('hidden');
+            svg.classList.remove('hidden');
+          }
+        });
+      }
+
+      function compressLogoFile(file, maxSize) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Lecture du fichier impossible'));
+          reader.onload = () => {
+            const image = new Image();
+            image.onerror = () => reject(new Error('Format image invalide'));
+            image.onload = () => {
+              let width = image.width;
+              let height = image.height;
+              if (width > maxSize || height > maxSize) {
+                if (width > height) {
+                  height = Math.round((height * maxSize) / width);
+                  width = maxSize;
+                } else {
+                  width = Math.round((width * maxSize) / height);
+                  height = maxSize;
+                }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(image, 0, 0, width, height);
+              const output = file.type === 'image/jpeg'
+                ? canvas.toDataURL('image/jpeg', 0.85)
+                : canvas.toDataURL('image/png');
+              resolve(output);
+            };
+            image.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
 
       function enableAdminMode() {
         document.body.classList.add('admin-active');
         adminToolbar.classList.remove('hidden');
+        syncEventVisibilityUI();
         document.querySelectorAll('[data-editable]').forEach((el) => {
           el.setAttribute('contenteditable', 'true');
         });
@@ -977,7 +1084,6 @@
         openAdminLoginBtn.addEventListener('click', openAdminDialog);
       }
 
-      // Raccourci clavier Ctrl + Shift + A pour ouvrir l'admin
       document.addEventListener('keydown', (e) => {
         if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') {
           e.preventDefault();
@@ -1032,24 +1138,34 @@
 
       if (adminChangeLogoBtn && adminLogoInput) {
         adminChangeLogoBtn.addEventListener('click', () => adminLogoInput.click());
-        adminLogoInput.addEventListener('change', (e) => {
+        document.querySelectorAll('[data-logo-slot="true"]').forEach((slot) => {
+          slot.addEventListener('click', (e) => {
+            if (document.body.classList.contains('admin-active')) {
+              e.preventDefault();
+              adminLogoInput.click();
+            }
+          });
+        });
+        adminLogoInput.addEventListener('change', async (e) => {
           const file = e.target.files && e.target.files[0];
           if (!file) return;
-          const reader = new FileReader();
-          reader.onload = () => {
-            const dataUrl = reader.result;
-            ['nav', 'hero'].forEach((prefix) => {
-              const img = document.getElementById(`${prefix}-custom-logo`);
-              const svg = document.getElementById(`${prefix}-default-svg`);
-              if (img && svg) {
-                img.src = dataUrl;
-                img.classList.remove('hidden');
-                svg.classList.add('hidden');
-              }
-            });
-            adminStatusMsg.textContent = 'Logo chargé ! Clique sur "Publier sur le site" pour enregistrer.';
-          };
-          reader.readAsDataURL(file);
+          try {
+            adminStatusMsg.textContent = 'Préparation du logo...';
+            const optimizedLogo = await compressLogoFile(file, 400);
+            applyCustomLogo(optimizedLogo);
+            adminStatusMsg.textContent = 'Nouveau logo appliqué ! Clique sur "Publier sur le site" pour enregistrer.';
+          } catch (err) {
+            adminStatusMsg.textContent = `Erreur logo : ${err.message}`;
+          } finally {
+            adminLogoInput.value = '';
+          }
+        });
+      }
+
+      if (adminResetLogoBtn) {
+        adminResetLogoBtn.addEventListener('click', () => {
+          resetDefaultLogo();
+          adminStatusMsg.textContent = 'Logo par défaut restauré ! Clique sur "Publier sur le site" pour enregistrer.';
         });
       }
 
@@ -1076,7 +1192,6 @@
           adminStatusMsg.textContent = 'Envoi vers GitHub en cours...';
 
           try {
-            // Cloner la page proprement sans les attributs d'édition ni la barre admin ouverte
             const clone = document.documentElement.cloneNode(true);
             clone.querySelector('body').classList.remove('admin-active');
             clone.querySelector('#admin-toolbar')?.classList.add('hidden');
@@ -1088,7 +1203,6 @@
             const cleanHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
             const apiUrl = `https://api.github.com/repos/${repo}/contents/index.html`;
 
-            // 1. Récupérer le SHA actuel de index.html
             const getRes = await fetch(apiUrl, {
               headers: {
                 'Authorization': `Bearer ${token}`,
@@ -1101,7 +1215,6 @@
             }
             const fileData = await getRes.json();
 
-            // 2. Envoyer la mise à jour à GitHub
             const putRes = await fetch(apiUrl, {
               method: 'PUT',
               headers: {
@@ -1133,7 +1246,7 @@
         });
       }
 
-      // 4. Formulaire d'inscription interactif
+      // 5. Formulaire d'inscription interactif
       const form = document.getElementById('registration-form');
       const submitBtn = document.getElementById('submit-btn');
       const errorBox = document.getElementById('form-error');
