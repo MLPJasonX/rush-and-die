@@ -88,22 +88,24 @@
     }
 
     /* Styles actifs uniquement en Mode Admin */
-    body.admin-active [data-editable] {
-      outline: 1px dashed rgba(168, 85, 247, 0.75);
-      border-radius: 6px;
-      transition: outline 0.15s ease, background-color 0.15s ease;
+    body.admin-active [contenteditable="true"] {
+      outline: 1px dashed rgba(168, 85, 247, 0.55);
+      border-radius: 4px;
+      cursor: text;
+      transition: outline 0.12s ease, background-color 0.12s ease;
     }
-    body.admin-active [data-editable]:hover,
-    body.admin-active [data-editable]:focus {
-      outline: 2px solid #a855f7;
-      background-color: rgba(168, 85, 247, 0.12);
+    body.admin-active [contenteditable="true"]:hover,
+    body.admin-active [contenteditable="true"]:focus {
+      outline: 2px solid #c084fc;
+      background-color: rgba(168, 85, 247, 0.14);
+    }
+    body.admin-active .admin-selected-el {
+      outline: 2px solid #34d399 !important;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
     }
     body.admin-active [data-logo-slot] {
       outline: 2px dashed #c084fc;
       cursor: pointer;
-    }
-    body.admin-active .custom-card-delete-btn {
-      display: inline-flex;
     }
 
     /* Section événement masquée pour les visiteurs */
@@ -111,7 +113,7 @@
       display: none;
     }
 
-    /* En Mode Admin, la section masquée reste visible en aperçu atténué pour pouvoir la modifier */
+    /* En Mode Admin, la section masquée reste visible en aperçu atténué */
     body.admin-active section[data-event-hidden="true"] {
       display: block;
       opacity: 0.45;
@@ -135,51 +137,85 @@
 </head>
 <body class="tactical-grid antialiased selection:bg-neonViolet selection:text-white" data-organizer-email="rushanddie69@gmail.com">
 
-  <!-- ==================== BARRE ADMIN FLOTTANTE ==================== -->
-  <div id="admin-toolbar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] w-[96%] max-w-7xl rounded-2xl bg-[#130d21]/95 backdrop-blur-xl border-2 border-neonViolet shadow-purpleStrong p-3 sm:p-4 space-y-3">
-    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+  <!-- ==================== BARRE ADMIN INTÉGRALE FLOTTANTE ==================== -->
+  <div id="admin-toolbar" data-admin-ui="true" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-[100] w-[97%] max-w-7xl rounded-2xl bg-[#130d21]/95 backdrop-blur-xl border-2 border-neonViolet shadow-purpleStrong p-3 sm:p-4 space-y-3">
+    <div class="flex flex-col xl:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-left">
+        <span class="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
         <div>
-          <p class="font-display text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Mode Admin Intégral</p>
-          <p id="admin-status-msg" class="text-[11px] text-purple-300">Tout texte est modifiable en direct. Ajoute un onglet ou un encadré texte, puis publie.</p>
+          <p class="font-display text-xs sm:text-sm font-bold text-white uppercase tracking-wider">Mode Admin Total — Édition Libre</p>
+          <p id="admin-status-msg" class="text-[11px] text-purple-300">Clique sur N'IMPORTE QUEL texte, onglet, bouton ou lien pour modifier son texte ou son raccourci.</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-2">
-        <button type="button" id="admin-add-tab-btn" class="px-3 py-2 rounded-xl bg-neonViolet/30 hover:bg-neonViolet/50 border border-neonViolet text-xs font-tactical font-bold uppercase tracking-wider text-white cursor-pointer">
-          + Onglet
+      <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+        <button type="button" id="admin-add-tab-btn" class="px-2.5 py-2 rounded-xl bg-neonViolet/30 hover:bg-neonViolet/50 border border-neonViolet text-xs font-tactical font-bold uppercase tracking-wider text-white cursor-pointer">
+          + Onglet &amp; Section
         </button>
-        <button type="button" id="admin-add-card-btn" class="px-3 py-2 rounded-xl bg-purple-950 hover:bg-purple-900 border border-neonViolet/60 text-xs font-tactical font-bold uppercase tracking-wider text-purple-200 cursor-pointer">
-          + Encadré Texte
+        <button type="button" id="admin-add-navlink-btn" class="px-2.5 py-2 rounded-xl bg-purple-950 hover:bg-purple-900 border border-neonViolet/60 text-xs font-tactical font-bold uppercase tracking-wider text-purple-200 cursor-pointer">
+          + Lien Menu
         </button>
-        <button type="button" id="admin-toggle-event-btn" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-xs font-tactical font-bold uppercase tracking-wider text-amber-200 cursor-pointer">
+        <button type="button" id="admin-add-card-btn" class="px-2.5 py-2 rounded-xl bg-purple-950 hover:bg-purple-900 border border-neonViolet/60 text-xs font-tactical font-bold uppercase tracking-wider text-purple-200 cursor-pointer">
+          + Encadré
+        </button>
+        <button type="button" id="admin-toggle-event-btn" class="px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-xs font-tactical font-bold uppercase tracking-wider text-amber-200 cursor-pointer">
           Masquer Événement
         </button>
-        <button type="button" id="admin-form-editor-btn" class="px-3 py-2 rounded-xl bg-purple-950 hover:bg-purple-900 border border-neonViolet/60 text-xs font-tactical font-bold uppercase tracking-wider text-purple-200 cursor-pointer">
-          Champs &amp; Mail
+        <button type="button" id="admin-form-editor-btn" class="px-2.5 py-2 rounded-xl bg-purple-950 hover:bg-purple-900 border border-neonViolet/60 text-xs font-tactical font-bold uppercase tracking-wider text-purple-200 cursor-pointer">
+          Réglages Site &amp; Mail
         </button>
-        <button type="button" id="admin-add-row-btn" class="px-3 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-200 cursor-pointer">
+        <button type="button" id="admin-add-row-btn" class="px-2.5 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-200 cursor-pointer">
           + Ligne Joules
         </button>
-        <button type="button" id="admin-change-logo-btn" class="px-3 py-2 rounded-xl bg-neonPurple/30 hover:bg-neonPurple/50 border border-neonViolet text-xs font-tactical font-bold uppercase tracking-wider text-white cursor-pointer">
-          Changer Logo
+        <button type="button" id="admin-change-logo-btn" class="px-2.5 py-2 rounded-xl bg-neonPurple/30 hover:bg-neonPurple/50 border border-neonViolet text-xs font-tactical font-bold uppercase tracking-wider text-white cursor-pointer">
+          Logo
         </button>
-        <button type="button" id="admin-reset-logo-btn" class="px-3 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-gray-300 cursor-pointer">
-          Logo Défaut
+        <button type="button" id="admin-reset-logo-btn" class="px-2.5 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-gray-300 cursor-pointer">
+          Reset Logo
         </button>
         <input type="file" id="admin-logo-input" accept="image/*" class="hidden" />
         <button type="button" id="admin-publish-btn" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-void font-display font-extrabold text-xs uppercase tracking-wider shadow-lg cursor-pointer">
-          Publier sur le site
+          Publier sur GitHub
         </button>
-        <button type="button" id="admin-logout-btn" class="px-3 py-2 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-500/40 text-xs font-tactical font-bold uppercase tracking-wider text-red-200 cursor-pointer">
+        <button type="button" id="admin-logout-btn" class="px-2.5 py-2 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-500/40 text-xs font-tactical font-bold uppercase tracking-wider text-red-200 cursor-pointer">
           Quitter
         </button>
       </div>
     </div>
 
-    <!-- Sous-panneau : Exemples (placeholders), Options Réplique & Email Destinataire -->
-    <div id="admin-form-panel" class="hidden pt-3 border-t border-steel/80 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+    <!-- INSPECTEUR DE L'ÉLÉMENT SÉLECTIONNÉ (Lien, Onglet, Bouton, Bloc) -->
+    <div id="admin-inspector-bar" class="hidden pt-2.5 border-t border-steel/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+        <span id="inspector-tag-badge" class="px-2 py-1 rounded bg-emerald-500/20 border border-emerald-400/50 font-mono text-[11px] text-emerald-300 font-bold">ÉLÉMENT</span>
+        <div id="inspector-href-group" class="hidden flex items-center gap-1.5 flex-1 min-w-[220px]">
+          <label for="inspector-href-input" class="text-purple-300 font-bold whitespace-nowrap">Lien / Raccourci :</label>
+          <input id="inspector-href-input" type="text" placeholder="#section ou https://..." class="flex-1 px-2.5 py-1 rounded-lg bg-void border border-steel text-white font-mono text-xs outline-none focus:border-emerald-400" />
+          <button type="button" id="inspector-apply-href-btn" class="px-2.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/50 text-emerald-200 font-tactical font-bold uppercase cursor-pointer">
+            OK
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="inspector-duplicate-btn" class="px-2.5 py-1 rounded-lg bg-anthracite hover:bg-steel border border-steel text-purple-200 font-tactical font-bold uppercase cursor-pointer">
+          Dupliquer le bloc
+        </button>
+        <button type="button" id="inspector-delete-el-btn" class="px-2.5 py-1 rounded-lg bg-red-950/90 hover:bg-red-900 border border-red-500/50 text-red-200 font-tactical font-bold uppercase cursor-pointer">
+          Supprimer l'élément
+        </button>
+      </div>
+    </div>
+
+    <!-- Sous-panneau : Titre navigateur, Exemples (placeholders), Options Réplique & Email Destinataire -->
+    <div id="admin-form-panel" class="hidden pt-3 border-t border-steel/80 grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+      <div class="p-3 rounded-xl bg-void/90 border border-steel space-y-2">
+        <p class="font-display text-[11px] font-bold uppercase text-purple-300">Titre onglet navigateur</p>
+        <input id="admin-page-title-input" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-anthracite border border-steel text-white outline-none focus:border-neonViolet" />
+        <button type="button" id="admin-save-title-btn" class="px-3 py-1 rounded-lg bg-neonViolet/30 hover:bg-neonViolet/50 text-white font-tactical font-bold uppercase tracking-wider cursor-pointer">
+          Appliquer le titre
+        </button>
+      </div>
+
       <div class="p-3 rounded-xl bg-void/90 border border-steel space-y-2">
         <p class="font-display text-[11px] font-bold uppercase text-purple-300">Email réception inscriptions</p>
         <input id="admin-organizer-email-input" type="email" class="w-full px-2.5 py-1.5 rounded-lg bg-anthracite border border-steel text-white outline-none focus:border-neonViolet" />
@@ -189,7 +225,7 @@
       </div>
 
       <div class="p-3 rounded-xl bg-void/90 border border-steel space-y-2">
-        <p class="font-display text-[11px] font-bold uppercase text-purple-300">Exemples (placeholders) des champs</p>
+        <p class="font-display text-[11px] font-bold uppercase text-purple-300">Exemples (placeholders) champs</p>
         <div class="grid grid-cols-2 gap-1.5">
           <input id="ph-nom-input" type="text" placeholder="Exemple Nom" class="px-2 py-1 rounded bg-anthracite border border-steel text-white" />
           <input id="ph-pseudo-input" type="text" placeholder="Exemple Pseudo" class="px-2 py-1 rounded bg-anthracite border border-steel text-white" />
@@ -197,15 +233,15 @@
           <input id="ph-equipe-input" type="text" placeholder="Exemple Équipe" class="px-2 py-1 rounded bg-anthracite border border-steel text-white" />
         </div>
         <button type="button" id="admin-save-placeholders-btn" class="px-3 py-1 rounded-lg bg-neonViolet/30 hover:bg-neonViolet/50 text-white font-tactical font-bold uppercase tracking-wider cursor-pointer">
-          Appliquer les exemples
+          Appliquer exemples
         </button>
       </div>
 
       <div class="p-3 rounded-xl bg-void/90 border border-steel space-y-2">
         <p class="font-display text-[11px] font-bold uppercase text-purple-300">Options Réplique (1 par ligne)</p>
-        <textarea id="admin-replique-options-input" rows="3" class="w-full px-2.5 py-1.5 rounded-lg bg-anthracite border border-steel text-white outline-none focus:border-neonViolet"></textarea>
+        <textarea id="admin-replique-options-input" rows="2" class="w-full px-2.5 py-1.5 rounded-lg bg-anthracite border border-steel text-white outline-none focus:border-neonViolet"></textarea>
         <button type="button" id="admin-save-options-btn" class="px-3 py-1 rounded-lg bg-neonViolet/30 hover:bg-neonViolet/50 text-white font-tactical font-bold uppercase tracking-wider cursor-pointer">
-          Appliquer les options
+          Appliquer options
         </button>
       </div>
     </div>
@@ -237,10 +273,10 @@
             </svg>
           </div>
           <div class="flex flex-col">
-            <span data-editable="true" class="font-display font-extrabold text-base sm:text-lg tracking-wider text-white group-hover:text-purple-300 transition">
+            <span class="font-display font-extrabold text-base sm:text-lg tracking-wider text-white group-hover:text-purple-300 transition">
               RUSH AND DIE
             </span>
-            <span data-editable="true" class="font-tactical text-[11px] uppercase tracking-[0.22em] text-neonViolet font-bold -mt-1">
+            <span class="font-tactical text-[11px] uppercase tracking-[0.22em] text-neonViolet font-bold -mt-1">
               Airsoft Team
             </span>
           </div>
@@ -248,12 +284,12 @@
 
         <!-- Navigation Desktop -->
         <nav id="desktop-nav" class="hidden lg:flex items-center gap-6">
-          <a href="#accueil" data-editable="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Accueil</a>
-          <a href="#association" data-editable="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">L'Association</a>
-          <a href="#evenement" data-editable="true" data-event-nav="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Prochain Événement</a>
-          <a href="#modes" data-editable="true" data-event-nav="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Modes de Jeu</a>
-          <a href="#reglement" data-editable="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Règlement &amp; Sécurité</a>
-          <a href="#inscription" data-editable="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Inscription / Contact</a>
+          <a href="#accueil" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Accueil</a>
+          <a href="#association" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">L'Association</a>
+          <a href="#evenement" data-event-nav="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Prochain Événement</a>
+          <a href="#modes" data-event-nav="true" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Modes de Jeu</a>
+          <a href="#reglement" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Règlement &amp; Sécurité</a>
+          <a href="#inscription" class="font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2">Inscription / Contact</a>
         </nav>
 
         <!-- Liens Réseaux (Discord, Instagram) + CTA -->
@@ -268,7 +304,7 @@
               <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
             </svg>
           </a>
-          <a href="#inscription" data-editable="true" class="ml-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-tactical font-bold uppercase tracking-wider text-sm shadow-purpleGlow transition">
+          <a href="#inscription" class="ml-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-tactical font-bold uppercase tracking-wider text-sm shadow-purpleGlow transition">
             S'inscrire
           </a>
         </div>
@@ -288,16 +324,16 @@
     <!-- Menu Mobile -->
     <div id="mobile-menu" class="hidden lg:hidden bg-abyss/98 border-b border-steel px-4 pt-2 pb-5 space-y-2">
       <div id="mobile-nav-links" class="space-y-2">
-        <a href="#accueil" data-editable="true" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Accueil</a>
-        <a href="#association" data-editable="true" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">L'Association</a>
-        <a href="#evenement" data-editable="true" data-event-nav="true" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Prochain Événement</a>
-        <a href="#modes" data-editable="true" data-event-nav="true" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Modes de Jeu</a>
-        <a href="#reglement" data-editable="true" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Règlement &amp; Sécurité</a>
-        <a href="#inscription" data-editable="true" class="mobile-nav-link block px-4 py-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonViolet text-center font-tactical text-base font-bold uppercase tracking-wider text-white">Inscription / Contact</a>
+        <a href="#accueil" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Accueil</a>
+        <a href="#association" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">L'Association</a>
+        <a href="#evenement" data-event-nav="true" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Prochain Événement</a>
+        <a href="#modes" data-event-nav="true" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Modes de Jeu</a>
+        <a href="#reglement" class="mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet">Règlement &amp; Sécurité</a>
+        <a href="#inscription" class="mobile-nav-link block px-4 py-3 rounded-xl bg-gradient-to-r from-neonPurple to-neonViolet text-center font-tactical text-base font-bold uppercase tracking-wider text-white">Inscription / Contact</a>
       </div>
       <div class="pt-2 flex items-center justify-center gap-4">
-        <button type="button" id="mobile-discord-trigger" data-editable="true" class="px-4 py-2 rounded-xl bg-anthracite border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-300">Discord</button>
-        <a href="https://www.instagram.com/rush_and_die/" target="_blank" rel="noopener noreferrer" data-editable="true" class="px-4 py-2 rounded-xl bg-anthracite border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-300">Instagram @rush_and_die</a>
+        <button type="button" id="mobile-discord-trigger" class="px-4 py-2 rounded-xl bg-anthracite border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-300">Discord</button>
+        <a href="https://www.instagram.com/rush_and_die/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-anthracite border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-300">Instagram @rush_and_die</a>
       </div>
     </div>
   </header>
@@ -313,41 +349,41 @@
           <div class="lg:col-span-7 text-center lg:text-left space-y-6">
             <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-anthracite border border-neonViolet/40 text-purple-300 font-tactical text-xs sm:text-sm font-bold uppercase tracking-widest shadow-purpleGlow">
               <span class="w-2 h-2 rounded-full bg-neonViolet animate-ping"></span>
-              <span data-editable="true">Nouvelle Association</span>
+              <span>Nouvelle Association</span>
             </div>
 
             <h1 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.08]">
-              <span data-editable="true">RUSH AND DIE</span>
-              <span data-editable="true" class="block text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-neonViolet to-neonPurple mt-2">
+              <span>RUSH AND DIE</span>
+              <span class="block text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-neonViolet to-neonPurple mt-2">
                 ASSOCIATION D'AIRSOFT
               </span>
             </h1>
 
-            <p data-editable="true" class="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+            <p class="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               L'adrénaline du terrain, l'esprit d'équipe et le fair-play avant tout. Rejoignez notre escouade pour des scénarios dynamiques où chaque mouvement compte : avancez vite, couvrez vos alliés et vivez l'airsoft autrement.
             </p>
 
             <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-              <a href="#inscription" data-editable="true" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-display font-bold text-sm sm:text-base uppercase tracking-wider shadow-purpleStrong transition transform hover:-translate-y-0.5 text-center">
+              <a href="#inscription" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-display font-bold text-sm sm:text-base uppercase tracking-wider shadow-purpleStrong transition transform hover:-translate-y-0.5 text-center">
                 S'inscrire à la prochaine partie
               </a>
-              <button type="button" id="hero-discord-btn" data-editable="true" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-anthracite hover:bg-steel border border-neonPurple/40 hover:border-neonViolet text-purple-200 font-display font-bold text-sm sm:text-base uppercase tracking-wider transition text-center cursor-pointer">
+              <button type="button" id="hero-discord-btn" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-anthracite hover:bg-steel border border-neonPurple/40 hover:border-neonViolet text-purple-200 font-display font-bold text-sm sm:text-base uppercase tracking-wider transition text-center cursor-pointer">
                 Rejoindre le Discord
               </button>
             </div>
 
             <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-6 max-w-lg mx-auto lg:mx-0">
               <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
-                <div data-editable="true" class="font-display text-lg sm:text-xl font-extrabold text-white">09h–17h</div>
-                <div data-editable="true" class="font-tactical text-xs uppercase tracking-wider text-gray-400">Opération Jour</div>
+                <div class="font-display text-lg sm:text-xl font-extrabold text-white">09h–17h</div>
+                <div class="font-tactical text-xs uppercase tracking-wider text-gray-400">Opération Jour</div>
               </div>
               <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
-                <div data-editable="true" class="font-display text-lg sm:text-xl font-extrabold text-neonViolet">10 €</div>
-                <div data-editable="true" class="font-tactical text-xs uppercase tracking-wider text-gray-400">PAF Journée</div>
+                <div class="font-display text-lg sm:text-xl font-extrabold text-neonViolet">10 €</div>
+                <div class="font-tactical text-xs uppercase tracking-wider text-gray-400">PAF Journée</div>
               </div>
               <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
-                <div data-editable="true" class="font-display text-lg sm:text-xl font-extrabold text-purple-300">100%</div>
-                <div data-editable="true" class="font-tactical text-xs uppercase tracking-wider text-gray-400">Fair-Play</div>
+                <div class="font-display text-lg sm:text-xl font-extrabold text-purple-300">100%</div>
+                <div class="font-tactical text-xs uppercase tracking-wider text-gray-400">Fair-Play</div>
               </div>
             </div>
           </div>
@@ -355,8 +391,8 @@
           <div class="lg:col-span-5 flex justify-center">
             <div class="relative w-full max-w-md rounded-3xl hud-card p-6 sm:p-8 shadow-purpleGlow">
               <div class="flex items-center justify-between text-xs font-mono text-gray-400 mb-4">
-                <span data-editable="true" class="text-neonViolet font-bold">UNIT // KRAKEN-UNIT</span>
-                <span data-editable="true" class="px-2.5 py-0.5 rounded-full bg-void border border-neonPurple/40 text-purple-300">EMBLÈME OFFICIEL</span>
+                <span class="text-neonViolet font-bold">UNIT // KRAKEN-UNIT</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-void border border-neonPurple/40 text-purple-300">EMBLÈME OFFICIEL</span>
               </div>
 
               <div id="hero-logo-container" data-logo-slot="true" title="Logo Rush and Die" class="relative mx-auto w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-[#171226] via-[#0d0b14] to-void border-2 border-neonViolet/60 flex items-center justify-center shadow-purpleStrong overflow-hidden">
@@ -445,10 +481,10 @@
               </div>
 
               <div class="mt-6 text-center space-y-1">
-                <p data-editable="true" class="font-display text-sm font-bold tracking-widest text-white uppercase">
+                <p class="font-display text-sm font-bold tracking-widest text-white uppercase">
                   RUSH AND DIE &bull; KRAKEN SQUAD
                 </p>
-                <p data-editable="true" class="font-tactical text-xs uppercase tracking-[0.22em] text-purple-300">
+                <p class="font-tactical text-xs uppercase tracking-[0.22em] text-purple-300">
                   Frappe Rapide &bull; Cohésion &bull; Respect
                 </p>
               </div>
@@ -462,13 +498,13 @@
     <section id="association" class="py-16 sm:py-24 border-t border-steel bg-abyss/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl mb-12">
-          <span data-editable="true" class="font-tactical text-sm font-bold uppercase tracking-[0.2em] text-neonViolet">
+          <span class="font-tactical text-sm font-bold uppercase tracking-[0.2em] text-neonViolet">
             Notre ADN &amp; Nos Valeurs
           </span>
-          <h2 data-editable="true" class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-1">
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-1">
             L'ASSOCIATION RUSH AND DIE
           </h2>
-          <p data-editable="true" class="text-gray-300 text-base sm:text-lg mt-4 leading-relaxed">
+          <p class="text-gray-300 text-base sm:text-lg mt-4 leading-relaxed">
             Née de la passion de joueurs déterminés à proposer des parties rythmées et sans prise de tête, <strong class="text-white">Rush and Die</strong> rassemble une communauté soudée autour d'une règle d'or : le plaisir du jeu collectif et l'honnêteté sur le terrain.
           </p>
         </div>
@@ -480,8 +516,8 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
               </svg>
             </div>
-            <h3 data-editable="true" class="font-display text-lg font-bold text-white">Esprit Fair-Play Absolu</h3>
-            <p data-editable="true" class="text-sm text-gray-400 mt-3 leading-relaxed">
+            <h3 class="font-display text-lg font-bold text-white">Esprit Fair-Play Absolu</h3>
+            <p class="text-sm text-gray-400 mt-3 leading-relaxed">
               En airsoft, tout repose sur la confiance mutuelle. Chez Rush and Die, chaque touche est annoncée sans hésitation et dans la bonne humeur, pour des affrontements propres et intenses.
             </p>
           </div>
@@ -492,8 +528,8 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
               </svg>
             </div>
-            <h3 data-editable="true" class="font-display text-lg font-bold text-white">Débutants &amp; Confirmés</h3>
-            <p data-editable="true" class="text-sm text-gray-400 mt-3 leading-relaxed">
+            <h3 class="font-display text-lg font-bold text-white">Débutants &amp; Confirmés</h3>
+            <p class="text-sm text-gray-400 mt-3 leading-relaxed">
               Que vous découvriez votre première partie ou que vous soyez un habitué des terrains CQB et forêt, notre équipe vous accueille, vous conseille et vous intègre directement dans les escouades.
             </p>
           </div>
@@ -504,8 +540,8 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
               </svg>
             </div>
-            <h3 data-editable="true" class="font-display text-lg font-bold text-white">La Team Kraken</h3>
-            <p data-editable="true" class="text-sm text-gray-400 mt-3 leading-relaxed">
+            <h3 class="font-display text-lg font-bold text-white">La Team Kraken</h3>
+            <p class="text-sm text-gray-400 mt-3 leading-relaxed">
               Une équipe passionnée qui organise des scénarios variés, veille à la sécurité au chrony et anime une communauté active sur Discord et Instagram avant et après chaque sortie.
             </p>
           </div>
@@ -519,39 +555,39 @@
         <div class="rounded-3xl hud-card p-6 sm:p-10 shadow-purpleGlow mb-16">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-8 border-b border-steel">
             <div class="space-y-2">
-              <div data-editable="true" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neonViolet/20 border border-neonViolet/50 text-purple-200 font-tactical text-xs font-bold uppercase tracking-widest">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neonViolet/20 border border-neonViolet/50 text-purple-200 font-tactical text-xs font-bold uppercase tracking-widest">
                 Prochain Événement Officiel
               </div>
-              <h2 data-editable="true" class="font-display font-black text-3xl sm:text-4xl text-white">
+              <h2 class="font-display font-black text-3xl sm:text-4xl text-white">
                 OPÉRATION RUSH &amp; DIE
               </h2>
-              <p data-editable="true" class="text-gray-300 text-sm sm:text-base max-w-2xl">
+              <p class="text-gray-300 text-sm sm:text-base max-w-2xl">
                 Une journée complète d'affrontements tactiques avec rotations rapides de scénarios, encadrement sécurité et ambiance conviviale.
               </p>
             </div>
 
-            <a href="#inscription" data-editable="true" class="px-7 py-4 rounded-2xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-display font-bold text-sm uppercase tracking-wider shadow-purpleStrong transition text-center whitespace-nowrap">
+            <a href="#inscription" class="px-7 py-4 rounded-2xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-display font-bold text-sm uppercase tracking-wider shadow-purpleStrong transition text-center whitespace-nowrap">
               Réserver ma place
             </a>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-8">
             <div class="p-5 rounded-2xl bg-void/90 border border-steel">
-              <div data-editable="true" class="font-tactical text-xs font-bold uppercase tracking-widest text-neonViolet mb-1">Horaires de jeu</div>
-              <div data-editable="true" class="font-display text-2xl font-extrabold text-white">09h00 – 17h00</div>
-              <p data-editable="true" class="text-xs text-gray-400 mt-1.5">Accueil des joueurs et passage chrony obligatoire dès <strong class="text-purple-300">08h30</strong>.</p>
+              <div class="font-tactical text-xs font-bold uppercase tracking-widest text-neonViolet mb-1">Horaires de jeu</div>
+              <div class="font-display text-2xl font-extrabold text-white">09h00 – 17h00</div>
+              <p class="text-xs text-gray-400 mt-1.5">Accueil des joueurs et passage chrony obligatoire dès <strong class="text-purple-300">08h30</strong>.</p>
             </div>
 
             <div class="p-5 rounded-2xl bg-void/90 border border-steel">
-              <div data-editable="true" class="font-tactical text-xs font-bold uppercase tracking-widest text-purple-300 mb-1">Tarif Journée (PAF)</div>
-              <div data-editable="true" class="font-display text-2xl font-extrabold text-white">10 € <span class="text-sm font-sans font-normal text-gray-400">/ joueur</span></div>
-              <p data-editable="true" class="text-xs text-gray-400 mt-1.5">Participation aux frais (PAF) réglée sur place le matin à l'accueil.</p>
+              <div class="font-tactical text-xs font-bold uppercase tracking-widest text-purple-300 mb-1">Tarif Journée (PAF)</div>
+              <div class="font-display text-2xl font-extrabold text-white">10 € <span class="text-sm font-sans font-normal text-gray-400">/ joueur</span></div>
+              <p class="text-xs text-gray-400 mt-1.5">Participation aux frais (PAF) réglée sur place le matin à l'accueil.</p>
             </div>
 
             <div class="p-5 rounded-2xl bg-void/90 border border-steel">
-              <div data-editable="true" class="font-tactical text-xs font-bold uppercase tracking-widest text-neonViolet mb-1">Briefing &amp; Sécurité</div>
-              <div data-editable="true" class="font-display text-2xl font-extrabold text-white">08h50</div>
-              <p data-editable="true" class="text-xs text-gray-400 mt-1.5">Rappel des règles d'engagement, limites Joules et lancement de la première manche à 09h00.</p>
+              <div class="font-tactical text-xs font-bold uppercase tracking-widest text-neonViolet mb-1">Briefing &amp; Sécurité</div>
+              <div class="font-display text-2xl font-extrabold text-white">08h50</div>
+              <p class="text-xs text-gray-400 mt-1.5">Rappel des règles d'engagement, limites Joules et lancement de la première manche à 09h00.</p>
             </div>
           </div>
         </div>
@@ -559,10 +595,10 @@
         <!-- Modes de jeu -->
         <div id="modes" class="scroll-mt-24">
           <div class="mb-10">
-            <span data-editable="true" class="font-tactical text-sm font-bold uppercase tracking-[0.2em] text-neonViolet">
+            <span class="font-tactical text-sm font-bold uppercase tracking-[0.2em] text-neonViolet">
               Scénarios de la journée
             </span>
-            <h3 data-editable="true" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">
+            <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">
               MODES DE JEU
             </h3>
           </div>
@@ -575,15 +611,15 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                   </svg>
                 </div>
-                <div data-editable="true" class="font-tactical text-xs font-bold uppercase tracking-widest text-purple-300 mb-1">Mode 01</div>
-                <h4 data-editable="true" class="font-display text-xl font-bold text-white">Domination</h4>
-                <p data-editable="true" class="text-sm text-gray-400 mt-3 leading-relaxed">
+                <div class="font-tactical text-xs font-bold uppercase tracking-widest text-purple-300 mb-1">Mode 01</div>
+                <h4 class="font-display text-xl font-bold text-white">Domination</h4>
+                <p class="text-sm text-gray-400 mt-3 leading-relaxed">
                   Contrôle de points stratégiques chronométrés répartis sur le terrain. Tenez vos positions sous pression et coordonnez vos assauts pour faire tourner le compteur en faveur de votre équipe.
                 </p>
               </div>
               <div class="mt-6 pt-4 border-t border-steel flex items-center justify-between text-xs font-tactical uppercase tracking-wider text-gray-400">
-                <span data-editable="true">Stratégie &amp; Défense</span>
-                <span data-editable="true" class="text-neonViolet font-bold">Chronométré</span>
+                <span>Stratégie &amp; Défense</span>
+                <span class="text-neonViolet font-bold">Chronométré</span>
               </div>
             </div>
 
@@ -594,15 +630,15 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/>
                   </svg>
                 </div>
-                <div data-editable="true" class="font-tactical text-xs font-bold uppercase tracking-widest text-purple-300 mb-1">Mode 02</div>
-                <h4 data-editable="true" class="font-display text-xl font-bold text-white">Capture de Flag (CTF)</h4>
-                <p data-editable="true" class="text-sm text-gray-400 mt-3 leading-relaxed">
+                <div class="font-tactical text-xs font-bold uppercase tracking-widest text-purple-300 mb-1">Mode 02</div>
+                <h4 class="font-display text-xl font-bold text-white">Capture de Flag (CTF)</h4>
+                <p class="text-sm text-gray-400 mt-3 leading-relaxed">
                   Infiltration et extraction du drapeau adverse jusqu'à votre base. Vitesse d'exécution, couverture d'escouade et communication sont indispensables pour réussir le rush.
                 </p>
               </div>
               <div class="mt-6 pt-4 border-t border-steel flex items-center justify-between text-xs font-tactical uppercase tracking-wider text-gray-400">
-                <span data-editable="true">Infiltration &amp; Rush</span>
-                <span data-editable="true" class="text-neonViolet font-bold">Extraction</span>
+                <span>Infiltration &amp; Rush</span>
+                <span class="text-neonViolet font-bold">Extraction</span>
               </div>
             </div>
 
@@ -613,15 +649,15 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/>
                   </svg>
                 </div>
-                <div data-editable="true" class="font-tactical text-xs font-bold uppercase tracking-widest text-purple-300 mb-1">Mode 03</div>
-                <h4 data-editable="true" class="font-display text-xl font-bold text-white">Mêlée Générale</h4>
-                <p data-editable="true" class="text-sm text-gray-400 mt-3 leading-relaxed">
+                <div class="font-tactical text-xs font-bold uppercase tracking-widest text-purple-300 mb-1">Mode 03</div>
+                <h4 class="font-display text-xl font-bold text-white">Mêlée Générale</h4>
+                <p class="text-sm text-gray-400 mt-3 leading-relaxed">
                   Action rapide et sans pitié où chaque bille compte. Surveillez tous vos angles, gérez vos déplacements et restez le dernier opérateur debout dans l'arène.
                 </p>
               </div>
               <div class="mt-6 pt-4 border-t border-steel flex items-center justify-between text-xs font-tactical uppercase tracking-wider text-gray-400">
-                <span data-editable="true">Réflexes &amp; Survie</span>
-                <span data-editable="true" class="text-neonViolet font-bold">Chacun pour soi</span>
+                <span>Réflexes &amp; Survie</span>
+                <span class="text-neonViolet font-bold">Chacun pour soi</span>
               </div>
             </div>
           </div>
@@ -633,13 +669,13 @@
     <section id="reglement" class="py-16 sm:py-24 border-t border-steel bg-abyss/80">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="mb-12">
-          <span data-editable="true" class="font-tactical text-sm font-bold uppercase tracking-[0.2em] text-neonViolet">
+          <span class="font-tactical text-sm font-bold uppercase tracking-[0.2em] text-neonViolet">
             Sécurité &amp; Contrôle Chrony
           </span>
-          <h2 data-editable="true" class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-1">
+          <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-1">
             RÈGLES &amp; PUISSANCES (JOULES)
           </h2>
-          <p data-editable="true" class="text-gray-400 text-sm sm:text-base mt-2 max-w-2xl">
+          <p class="text-gray-400 text-sm sm:text-base mt-2 max-w-2xl">
             Toutes les répliques sont contrôlées au chrony avant le début des parties. Le respect des distances d'engagement et des puissances en Joules est impératif.
           </p>
         </div>
@@ -649,30 +685,30 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-void/90 border-b border-steel font-tactical text-xs sm:text-sm uppercase tracking-wider text-purple-300">
-                  <th data-editable="true" class="py-4 px-5 sm:px-6">Catégorie de Réplique</th>
-                  <th data-editable="true" class="py-4 px-5 sm:px-6">Puissance Max (Joules)</th>
-                  <th data-editable="true" class="py-4 px-5 sm:px-6">Mode de Tir</th>
-                  <th data-editable="true" class="py-4 px-5 sm:px-6">Distance de Sécurité</th>
+                  <th class="py-4 px-5 sm:px-6">Catégorie de Réplique</th>
+                  <th class="py-4 px-5 sm:px-6">Puissance Max (Joules)</th>
+                  <th class="py-4 px-5 sm:px-6">Mode de Tir</th>
+                  <th class="py-4 px-5 sm:px-6">Distance de Sécurité</th>
                 </tr>
               </thead>
               <tbody id="joules-table-body" class="divide-y divide-steel/70 text-sm text-gray-200">
                 <tr class="hover:bg-white/[0.02] transition">
-                  <td data-editable="true" class="py-4 px-5 sm:px-6 font-semibold text-white">AEG / GBBR / HPA (Assaut &amp; CQB)</td>
-                  <td class="py-4 px-5 sm:px-6"><span data-editable="true" class="px-3 py-1 rounded-lg bg-neonPurple/20 border border-neonPurple/40 font-display font-bold text-purple-200">≤ 1,14 J</span> <span data-editable="true" class="text-xs text-gray-400 ml-1">(~350 FPS)</span></td>
-                  <td data-editable="true" class="py-4 px-5 sm:px-6">Semi-auto en bâtiment / Rafale courte extérieur</td>
-                  <td data-editable="true" class="py-4 px-5 sm:px-6 text-gray-300">5 mètres minimum</td>
+                  <td class="py-4 px-5 sm:px-6 font-semibold text-white">AEG / GBBR / HPA (Assaut &amp; CQB)</td>
+                  <td class="py-4 px-5 sm:px-6"><span class="px-3 py-1 rounded-lg bg-neonPurple/20 border border-neonPurple/40 font-display font-bold text-purple-200">≤ 1,14 J</span> <span class="text-xs text-gray-400 ml-1">(~350 FPS)</span></td>
+                  <td class="py-4 px-5 sm:px-6">Semi-auto en bâtiment / Rafale courte extérieur</td>
+                  <td class="py-4 px-5 sm:px-6 text-gray-300">5 mètres minimum</td>
                 </tr>
                 <tr class="hover:bg-white/[0.02] transition">
-                  <td data-editable="true" class="py-4 px-5 sm:px-6 font-semibold text-white">DMR / Anti-Snipe</td>
-                  <td class="py-4 px-5 sm:px-6"><span data-editable="true" class="px-3 py-1 rounded-lg bg-neonPurple/20 border border-neonPurple/40 font-display font-bold text-purple-200">≤ 1,49 J</span> <span data-editable="true" class="text-xs text-gray-400 ml-1">(~400 FPS)</span></td>
-                  <td data-editable="true" class="py-4 px-5 sm:px-6">Semi-automatique uniquement (bloqué)</td>
-                  <td data-editable="true" class="py-4 px-5 sm:px-6 text-gray-300">15 mètres + PA obligatoire</td>
+                  <td class="py-4 px-5 sm:px-6 font-semibold text-white">DMR / Anti-Snipe</td>
+                  <td class="py-4 px-5 sm:px-6"><span class="px-3 py-1 rounded-lg bg-neonPurple/20 border border-neonPurple/40 font-display font-bold text-purple-200">≤ 1,49 J</span> <span class="text-xs text-gray-400 ml-1">(~400 FPS)</span></td>
+                  <td class="py-4 px-5 sm:px-6">Semi-automatique uniquement (bloqué)</td>
+                  <td class="py-4 px-5 sm:px-6 text-gray-300">15 mètres + PA obligatoire</td>
                 </tr>
                 <tr class="hover:bg-white/[0.02] transition">
-                  <td data-editable="true" class="py-4 px-5 sm:px-6 font-semibold text-white">Sniper (Bolt à verrou)</td>
-                  <td class="py-4 px-5 sm:px-6"><span data-editable="true" class="px-3 py-1 rounded-lg bg-neonPurple/20 border border-neonPurple/40 font-display font-bold text-purple-200">≤ 1,88 J</span> <span data-editable="true" class="text-xs text-gray-400 ml-1">(~450 FPS)</span></td>
-                  <td data-editable="true" class="py-4 px-5 sm:px-6">Réarmement manuel coup par coup</td>
-                  <td data-editable="true" class="py-4 px-5 sm:px-6 text-gray-300">20 mètres + PA obligatoire</td>
+                  <td class="py-4 px-5 sm:px-6 font-semibold text-white">Sniper (Bolt à verrou)</td>
+                  <td class="py-4 px-5 sm:px-6"><span class="px-3 py-1 rounded-lg bg-neonPurple/20 border border-neonPurple/40 font-display font-bold text-purple-200">≤ 1,88 J</span> <span class="text-xs text-gray-400 ml-1">(~450 FPS)</span></td>
+                  <td class="py-4 px-5 sm:px-6">Réarmement manuel coup par coup</td>
+                  <td class="py-4 px-5 sm:px-6 text-gray-300">20 mètres + PA obligatoire</td>
                 </tr>
               </tbody>
             </table>
@@ -681,29 +717,29 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <div class="p-5 rounded-2xl bg-anthracite border border-steel">
-            <div data-editable="true" class="font-display text-sm font-bold text-neonViolet uppercase mb-1.5">1. Lunettes Obligatoires</div>
-            <p data-editable="true" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+            <div class="font-display text-sm font-bold text-neonViolet uppercase mb-1.5">1. Lunettes Obligatoires</div>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
               Port permanent de lunettes ou d'un masque de protection homologués <strong class="text-white">EN166B</strong> dès la sortie de la zone neutre. Interdiction absolue de les retirer en jeu.
             </p>
           </div>
 
           <div class="p-5 rounded-2xl bg-anthracite border border-steel">
-            <div data-editable="true" class="font-display text-sm font-bold text-neonViolet uppercase mb-1.5">2. Fair-Play &amp; Touches</div>
-            <p data-editable="true" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+            <div class="font-display text-sm font-bold text-neonViolet uppercase mb-1.5">2. Fair-Play &amp; Touches</div>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
               Toute bille touchant le corps ou l'équipement élimine le joueur. Levez la main, annoncez clairement <strong class="text-white">« OUT ! »</strong> et rejoignez votre point de respawn.
             </p>
           </div>
 
           <div class="p-5 rounded-2xl bg-anthracite border border-steel">
-            <div data-editable="true" class="font-display text-sm font-bold text-neonViolet uppercase mb-1.5">3. Billes Bio Uniquement</div>
-            <p data-editable="true" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+            <div class="font-display text-sm font-bold text-neonViolet uppercase mb-1.5">3. Billes Bio Uniquement</div>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
               Par respect pour l'environnement et nos terrains, seules les <strong class="text-white">billes biodégradables</strong> sont autorisées lors des parties Rush and Die.
             </p>
           </div>
 
           <div class="p-5 rounded-2xl bg-anthracite border border-steel">
-            <div data-editable="true" class="font-display text-sm font-bold text-neonViolet uppercase mb-1.5">4. Sécurité Zone Neutre</div>
-            <p data-editable="true" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+            <div class="font-display text-sm font-bold text-neonViolet uppercase mb-1.5">4. Sécurité Zone Neutre</div>
+            <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
               Avant d'entrer en zone neutre : retirez le chargeur, effectuez un tir à vide en zone sûre et enclenchez le sélecteur sur <strong class="text-white">SÉCURITÉ</strong>.
             </p>
           </div>
@@ -724,29 +760,29 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div class="lg:col-span-5 space-y-6">
             <div>
-              <span data-editable="true" class="font-tactical text-sm font-bold uppercase tracking-[0.2em] text-neonViolet">
+              <span class="font-tactical text-sm font-bold uppercase tracking-[0.2em] text-neonViolet">
                 Rejoignez l'Opération
               </span>
-              <h2 data-editable="true" class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-1">
+              <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-white mt-1">
                 INSCRIPTION &amp; CONTACT
               </h2>
-              <p data-editable="true" class="text-gray-300 text-sm sm:text-base mt-3 leading-relaxed">
+              <p class="text-gray-300 text-sm sm:text-base mt-3 leading-relaxed">
                 Inscrivez-vous en quelques secondes à la prochaine session <strong class="text-white">Opération Rush &amp; Die</strong> (09h00 – 17h00, PAF 10 €). Indiquez votre nom et votre pseudo pour l'enregistrement au registre.
               </p>
             </div>
 
             <div class="rounded-3xl hud-card p-6 space-y-4">
               <div class="flex items-center justify-between text-sm border-b border-steel pb-3">
-                <span data-editable="true" class="text-gray-400">Contact Association :</span>
-                <a href="mailto:rushanddie69@gmail.com" data-editable="true" class="font-semibold text-purple-300 hover:text-white transition">rushanddie69@gmail.com</a>
+                <span class="text-gray-400">Contact Association :</span>
+                <a href="mailto:rushanddie69@gmail.com" class="font-semibold text-purple-300 hover:text-white transition">rushanddie69@gmail.com</a>
               </div>
               <div class="flex items-center justify-between text-sm border-b border-steel pb-3">
-                <span data-editable="true" class="text-gray-400">Instagram Officiel :</span>
-                <a href="https://www.instagram.com/rush_and_die/" target="_blank" rel="noopener noreferrer" data-editable="true" class="font-semibold text-neonViolet hover:text-white transition">@rush_and_die</a>
+                <span class="text-gray-400">Instagram Officiel :</span>
+                <a href="https://www.instagram.com/rush_and_die/" target="_blank" rel="noopener noreferrer" class="font-semibold text-neonViolet hover:text-white transition">@rush_and_die</a>
               </div>
               <div class="flex items-center justify-between text-sm">
-                <span data-editable="true" class="text-gray-400">Serveur Discord :</span>
-                <button type="button" id="contact-discord-btn" data-editable="true" class="font-semibold text-purple-300 hover:text-white underline cursor-pointer">Ouvrir l'invitation Discord</button>
+                <span class="text-gray-400">Serveur Discord :</span>
+                <button type="button" id="contact-discord-btn" class="font-semibold text-purple-300 hover:text-white underline cursor-pointer">Ouvrir l'invitation Discord</button>
               </div>
             </div>
           </div>
@@ -755,7 +791,7 @@
             <form id="registration-form" class="space-y-5" novalidate>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label for="nom-prenom" data-editable="true" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
+                  <label for="nom-prenom" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
                     Nom &amp; Prénom *
                   </label>
                   <input id="nom-prenom" name="nom_prenom" type="text" required placeholder="Ex. Martin Lucas"
@@ -763,7 +799,7 @@
                 </div>
 
                 <div>
-                  <label for="pseudo" data-editable="true" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
+                  <label for="pseudo" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
                     Pseudo Airsoft *
                   </label>
                   <input id="pseudo" name="pseudo" type="text" required placeholder="Ex. Kraken_01"
@@ -773,7 +809,7 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label for="email-joueur" data-editable="true" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
+                  <label for="email-joueur" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
                     Adresse Email *
                   </label>
                   <input id="email-joueur" name="email_joueur" type="email" required placeholder="joueur@exemple.fr"
@@ -781,7 +817,7 @@
                 </div>
 
                 <div>
-                  <label for="discord-joueur" data-editable="true" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
+                  <label for="discord-joueur" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
                     Pseudo Discord (optionnel)
                   </label>
                   <input id="discord-joueur" name="discord_joueur" type="text" placeholder="Ex. kraken01"
@@ -791,7 +827,7 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label for="replique" data-editable="true" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
+                  <label for="replique" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
                     Réplique principale *
                   </label>
                   <select id="replique" name="replique" required
@@ -805,7 +841,7 @@
                 </div>
 
                 <div>
-                  <label for="equipe" data-editable="true" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
+                  <label for="equipe" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
                     Équipe / Freelance *
                   </label>
                   <input id="equipe" name="equipe" type="text" required placeholder="Ex. Freelance ou Nom de votre team"
@@ -814,7 +850,7 @@
               </div>
 
               <div>
-                <label for="message" data-editable="true" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
+                <label for="message" class="block font-tactical text-sm font-bold uppercase tracking-wider text-gray-200 mb-2">
                   Message (optionnel)
                 </label>
                 <textarea id="message" name="message" rows="3" placeholder="Précisions sur votre venue, coéquipiers inscrits, questions..."
@@ -824,7 +860,7 @@
               <div>
                 <label class="flex items-start gap-3 cursor-pointer select-none p-4 rounded-2xl bg-void/90 border border-steel hover:border-neonPurple/50 transition">
                   <input id="rules-check" type="checkbox" required class="mt-1 w-5 h-5 rounded accent-purple-500 cursor-pointer" />
-                  <span data-editable="true" class="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  <span class="text-xs sm:text-sm text-gray-300 leading-relaxed">
                     J'accepte le <strong class="text-white">règlement &amp; les limites de puissance en Joules</strong> de l'association Rush and Die (lunettes EN166B obligatoires, billes bio et fair-play). *
                   </span>
                 </label>
@@ -832,7 +868,7 @@
 
               <div id="form-error" class="hidden p-4 rounded-xl bg-red-950/80 border border-red-500/60 text-red-200 text-sm"></div>
 
-              <button id="submit-btn" type="submit" data-editable="true" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-display font-bold text-sm sm:text-base uppercase tracking-wider shadow-purpleStrong transition transform hover:-translate-y-0.5 cursor-pointer">
+              <button id="submit-btn" type="submit" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-display font-bold text-sm sm:text-base uppercase tracking-wider shadow-purpleStrong transition transform hover:-translate-y-0.5 cursor-pointer">
                 Valider mon inscription (PAF 10 €)
               </button>
             </form>
@@ -843,18 +879,18 @@
                   &#10003;
                 </span>
                 <div>
-                  <h3 data-editable="true" class="font-display text-base sm:text-lg font-bold text-white">Inscription confirmée !</h3>
-                  <p id="email-status-text" data-editable="true" class="text-xs text-purple-300">Transmission automatique vers rushanddie69@gmail.com...</p>
+                  <h3 class="font-display text-base sm:text-lg font-bold text-white">Inscription confirmée !</h3>
+                  <p id="email-status-text" class="text-xs text-purple-300">Transmission automatique vers rushanddie69@gmail.com...</p>
                 </div>
               </div>
 
               <div id="recap-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-anthracite/80 p-4 rounded-xl border border-steel mt-4"></div>
 
               <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <button id="reset-form-btn" type="button" data-editable="true" class="text-xs font-tactical font-bold uppercase tracking-wider text-purple-300 hover:text-white underline cursor-pointer">
+                <button id="reset-form-btn" type="button" class="text-xs font-tactical font-bold uppercase tracking-wider text-purple-300 hover:text-white underline cursor-pointer">
                   Inscrire un autre joueur
                 </button>
-                <a id="fallback-mail-btn" href="mailto:rushanddie69@gmail.com" data-editable="true" class="text-xs font-tactical font-bold uppercase tracking-wider text-neonViolet hover:text-white underline">
+                <a id="fallback-mail-btn" href="mailto:rushanddie69@gmail.com" class="text-xs font-tactical font-bold uppercase tracking-wider text-neonViolet hover:text-white underline">
                   Envoyer aussi via votre messagerie
                 </a>
               </div>
@@ -870,40 +906,40 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-steel">
         <div class="text-center md:text-left">
-          <div data-editable="true" class="font-display font-extrabold text-lg tracking-wider text-white">
+          <div class="font-display font-extrabold text-lg tracking-wider text-white">
             RUSH AND DIE — ASSOCIATION D'AIRSOFT
           </div>
-          <p data-editable="true" class="text-sm text-gray-400 mt-1">
+          <p class="text-sm text-gray-400 mt-1">
             Pratique encadrée de l'airsoft dans le respect de la sécurité, du fair-play et de l'environnement.
           </p>
         </div>
 
         <div class="flex items-center gap-4">
-          <a href="https://www.instagram.com/rush_and_die/" target="_blank" rel="noopener noreferrer" data-editable="true" class="px-4 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-300 hover:text-white transition">
+          <a href="https://www.instagram.com/rush_and_die/" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-300 hover:text-white transition">
             Instagram @rush_and_die
           </a>
-          <button type="button" id="footer-discord-btn" data-editable="true" class="px-4 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-300 hover:text-white transition cursor-pointer">
+          <button type="button" id="footer-discord-btn" class="px-4 py-2 rounded-xl bg-anthracite hover:bg-steel border border-steel text-xs font-tactical font-bold uppercase tracking-wider text-purple-300 hover:text-white transition cursor-pointer">
             Discord
           </button>
         </div>
       </div>
 
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-        <p data-editable="true">&copy; 2026 Rush and Die — Association d'Airsoft. Tous droits réservés.</p>
+        <p>&copy; 2026 Rush and Die — Association d'Airsoft. Tous droits réservés.</p>
         <div class="flex items-center gap-4">
-          <p data-editable="true">Opération Rush &amp; Die &bull; 09h00 – 17h00 &bull; PAF 10 €</p>
-          <button type="button" id="open-admin-login-btn" class="hidden text-gray-600 hover:text-neonViolet transition cursor-pointer">Admin</button>
+          <p>Opération Rush &amp; Die &bull; 09h00 – 17h00 &bull; PAF 10 €</p>
+          <button type="button" id="open-admin-login-btn" data-admin-ui="true" class="hidden text-gray-600 hover:text-neonViolet transition cursor-pointer">Admin</button>
         </div>
       </div>
     </div>
   </footer>
 
   <!-- Modale Connexion Admin GitHub -->
-  <div id="admin-login-modal" class="hidden fixed inset-0 z-[110] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="admin-login-modal" data-admin-ui="true" class="hidden fixed inset-0 z-[110] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="max-w-md w-full rounded-3xl hud-card p-6 sm:p-7 shadow-purpleStrong space-y-4">
       <h3 class="font-display text-xl font-bold text-white">ACCÈS ADMIN DIRECT</h3>
       <p class="text-xs sm:text-sm text-gray-300 leading-relaxed">
-        Colle ton Token GitHub (<code class="text-purple-300">github_pat_...</code>) pour activer l'édition en direct et publier tes changements sans aller sur GitHub.
+        Colle ton Token GitHub (<code class="text-purple-300">github_pat_...</code>) pour activer l'édition intégrale et publier tes changements directement sur GitHub.
       </p>
       <div class="space-y-3 text-left">
         <div>
@@ -935,25 +971,25 @@
           <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
         </svg>
       </div>
-      <h3 data-editable="true" class="font-display text-xl font-bold text-white">DISCORD RUSH AND DIE</h3>
-      <p data-editable="true" class="text-sm text-gray-300">
+      <h3 class="font-display text-xl font-bold text-white">DISCORD RUSH AND DIE</h3>
+      <p class="text-sm text-gray-300">
         Rejoignez notre QG communautaire pour échanger avec la team, préparer votre équipement et recevoir les coordonnées GPS des terrains.
       </p>
-      <div data-editable="true" class="p-3 rounded-xl bg-void border border-steel font-mono text-xs text-purple-300 select-all">
+      <div class="p-3 rounded-xl bg-void border border-steel font-mono text-xs text-purple-300 select-all">
         discord.gg/rushanddie (ou via @rush_and_die)
       </div>
       <div class="flex gap-3 pt-2">
-        <a href="#inscription" id="modal-register-link" data-editable="true" class="flex-1 py-3 px-4 rounded-xl bg-neonViolet hover:bg-purple-500 text-white font-tactical font-bold uppercase tracking-wider text-sm transition">
+        <a href="#inscription" id="modal-register-link" class="flex-1 py-3 px-4 rounded-xl bg-neonViolet hover:bg-purple-500 text-white font-tactical font-bold uppercase tracking-wider text-sm transition">
           S'inscrire maintenant
         </a>
-        <button type="button" id="close-discord-modal" data-editable="true" class="px-4 py-3 rounded-xl bg-anthracite hover:bg-steel border border-steel text-gray-300 font-tactical font-bold uppercase tracking-wider text-sm transition cursor-pointer">
+        <button type="button" id="close-discord-modal" class="px-4 py-3 rounded-xl bg-anthracite hover:bg-steel border border-steel text-gray-300 font-tactical font-bold uppercase tracking-wider text-sm transition cursor-pointer">
           Fermer
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== SCRIPT INTERACTIF & ADMIN GITHUB ==================== -->
+  <!-- ==================== SCRIPT INTERACTIF & ADMIN INTÉGRAL ==================== -->
   <script>
     (function () {
       const STORAGE_TOKEN_KEY = 'rad_gh_token';
@@ -983,6 +1019,7 @@
       }
 
       document.addEventListener('click', (e) => {
+        if (document.body.classList.contains('admin-active')) return;
         if (e.target.closest('.mobile-nav-link')) {
           setMobileMenu(false);
         }
@@ -1012,19 +1049,26 @@
       });
 
       if (closeDiscordBtn && discordModal) {
-        closeDiscordBtn.addEventListener('click', () => discordModal.classList.add('hidden'));
+        closeDiscordBtn.addEventListener('click', () => {
+          if (document.body.classList.contains('admin-active')) return;
+          discordModal.classList.add('hidden');
+        });
         discordModal.addEventListener('click', (e) => {
           if (e.target === discordModal) discordModal.classList.add('hidden');
         });
       }
 
       if (modalRegisterLink && discordModal) {
-        modalRegisterLink.addEventListener('click', () => discordModal.classList.add('hidden'));
+        modalRegisterLink.addEventListener('click', () => {
+          if (document.body.classList.contains('admin-active')) return;
+          discordModal.classList.add('hidden');
+        });
       }
 
       // 3. Gestion Masquer / Afficher l'événement
       const eventSection = document.getElementById('evenement');
       const adminToggleEventBtn = document.getElementById('admin-toggle-event-btn');
+      const adminStatusMsg = document.getElementById('admin-status-msg');
 
       function syncEventVisibilityUI() {
         if (!eventSection || !adminToggleEventBtn) return;
@@ -1044,37 +1088,169 @@
           eventSection.setAttribute('data-event-hidden', String(nextHidden));
           syncEventVisibilityUI();
           adminStatusMsg.textContent = nextHidden
-            ? 'Événement masqué pour les visiteurs. Clique sur "Publier sur le site" pour enregistrer.'
-            : 'Événement visible pour les visiteurs. Clique sur "Publier sur le site" pour enregistrer.';
+            ? 'Événement masqué pour les visiteurs. Clique sur "Publier sur GitHub" pour enregistrer.'
+            : 'Événement visible pour les visiteurs. Clique sur "Publier sur GitHub" pour enregistrer.';
         });
       }
 
-      // 4. Création d'Encadrés Texte & Nouveaux Onglets
+      // 4. ÉDITION TOTALE : Rendre absolument tout texte, lien, onglet, bouton, tableau modifiable
+      const EDITABLE_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, span, a, button, li, td, th, label, div';
+      let selectedAdminElement = null;
+
+      function isInsideAdminUI(el) {
+        return Boolean(el.closest('[data-admin-ui="true"]'));
+      }
+
+      function hasDirectText(el) {
+        for (let i = 0; i < el.childNodes.length; i++) {
+          const node = el.childNodes[i];
+          if (node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function makeEverythingEditable() {
+        document.querySelectorAll(EDITABLE_SELECTOR).forEach((el) => {
+          if (isInsideAdminUI(el)) return;
+          if (el.closest('svg')) return;
+          if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return;
+          if (el.querySelector('input, textarea, select')) return;
+
+          // Rendre éditable tout lien, bouton, cellule, titre, paragraphe ou bloc contenant du texte direct
+          if (
+            ['A', 'BUTTON', 'SPAN', 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'TD', 'TH', 'LI'].includes(el.tagName) ||
+            hasDirectText(el)
+          ) {
+            // Éviter de mettre contenteditable à la fois sur un parent et son enfant direct si le parent n'a pas de texte propre
+            if (el.tagName === 'DIV' && !hasDirectText(el)) return;
+            el.setAttribute('contenteditable', 'true');
+            el.setAttribute('spellcheck', 'false');
+          }
+        });
+      }
+
+      function clearAllEditable() {
+        document.querySelectorAll('[contenteditable]').forEach((el) => {
+          el.removeAttribute('contenteditable');
+          el.removeAttribute('spellcheck');
+        });
+        document.querySelectorAll('.admin-selected-el').forEach((el) => {
+          el.classList.remove('admin-selected-el');
+        });
+        selectedAdminElement = null;
+        document.getElementById('admin-inspector-bar')?.classList.add('hidden');
+      }
+
+      // Inspecteur contextuel au clic en mode Admin
+      const inspectorBar = document.getElementById('admin-inspector-bar');
+      const inspectorTagBadge = document.getElementById('inspector-tag-badge');
+      const inspectorHrefGroup = document.getElementById('inspector-href-group');
+      const inspectorHrefInput = document.getElementById('inspector-href-input');
+      const inspectorApplyHrefBtn = document.getElementById('inspector-apply-href-btn');
+      const inspectorDuplicateBtn = document.getElementById('inspector-duplicate-btn');
+      const inspectorDeleteElBtn = document.getElementById('inspector-delete-el-btn');
+
+      function selectElementForInspector(target) {
+        if (!target || isInsideAdminUI(target)) return;
+        document.querySelectorAll('.admin-selected-el').forEach((el) => el.classList.remove('admin-selected-el'));
+        selectedAdminElement = target;
+        target.classList.add('admin-selected-el');
+
+        if (!inspectorBar) return;
+        inspectorBar.classList.remove('hidden');
+
+        const linkEl = target.closest('a');
+        if (linkEl) {
+          inspectorTagBadge.textContent = `ONGLET / LIEN (${linkEl.textContent.trim().slice(0, 18) || 'Lien'})`;
+          inspectorHrefGroup.classList.remove('hidden');
+          inspectorHrefInput.value = linkEl.getAttribute('href') || '';
+        } else {
+          inspectorTagBadge.textContent = `BLOC <${target.tagName.toLowerCase()}>`;
+          inspectorHrefGroup.classList.add('hidden');
+        }
+      }
+
+      // Bloquer la navigation des liens/boutons pendant qu'on les édite en mode Admin
+      document.addEventListener('click', (e) => {
+        if (!document.body.classList.contains('admin-active')) return;
+        if (isInsideAdminUI(e.target)) return;
+
+        const anchor = e.target.closest('a');
+        const btn = e.target.closest('button');
+        if (anchor || btn) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
+        const editableTarget = e.target.closest('[contenteditable="true"]') || e.target;
+        selectElementForInspector(editableTarget);
+      }, true);
+
+      if (inspectorApplyHrefBtn && inspectorHrefInput) {
+        inspectorApplyHrefBtn.addEventListener('click', () => {
+          if (!selectedAdminElement) return;
+          const linkEl = selectedAdminElement.closest('a');
+          if (!linkEl) return;
+          const newHref = inspectorHrefInput.value.trim();
+          if (!newHref) return;
+          linkEl.setAttribute('href', newHref);
+          if (newHref.startsWith('http')) {
+            linkEl.setAttribute('target', '_blank');
+            linkEl.setAttribute('rel', 'noopener noreferrer');
+          } else {
+            linkEl.removeAttribute('target');
+            linkEl.removeAttribute('rel');
+          }
+          adminStatusMsg.textContent = `Raccourci mis à jour vers "${newHref}". Clique sur "Publier sur GitHub".`;
+        });
+      }
+
+      if (inspectorDuplicateBtn) {
+        inspectorDuplicateBtn.addEventListener('click', () => {
+          if (!selectedAdminElement) return;
+          const container = selectedAdminElement.closest('.hud-card, tr, a, .p-5, .p-3\\.5') || selectedAdminElement;
+          if (!container.parentElement || isInsideAdminUI(container)) return;
+          const clone = container.cloneNode(true);
+          clone.classList.remove('admin-selected-el');
+          if (clone.id) clone.id = `${clone.id}-copie-${Date.now()}`;
+          container.parentElement.insertBefore(clone, container.nextSibling);
+          makeEverythingEditable();
+          adminStatusMsg.textContent = 'Bloc dupliqué ! Modifie son texte puis clique sur "Publier sur GitHub".';
+        });
+      }
+
+      if (inspectorDeleteElBtn) {
+        inspectorDeleteElBtn.addEventListener('click', () => {
+          if (!selectedAdminElement) return;
+          const container = selectedAdminElement.closest('[data-custom-card="true"], .hud-card, tr, #desktop-nav > a, #mobile-nav-links > a, .p-5, .p-3\\.5') || selectedAdminElement;
+          if (!container || isInsideAdminUI(container) || container.tagName === 'BODY' || container.tagName === 'MAIN') return;
+          const cardId = container.id;
+          if (cardId) {
+            document.querySelectorAll(`[data-custom-tab-target="${cardId}"], a[href="#${cardId}"]`).forEach((el) => el.remove());
+          }
+          container.remove();
+          selectedAdminElement = null;
+          inspectorBar.classList.add('hidden');
+          syncCustomSectionVisibility();
+          adminStatusMsg.textContent = 'Élément supprimé ! Clique sur "Publier sur GitHub" pour enregistrer.';
+        });
+      }
+
+      // 5. Création d'Encadrés Texte, Nouveaux Onglets & Liens Menu
       const customSectionWrapper = document.getElementById('sections-perso');
       const customCardsContainer = document.getElementById('custom-cards-container');
       const desktopNav = document.getElementById('desktop-nav');
       const mobileNavLinks = document.getElementById('mobile-nav-links');
       const adminAddCardBtn = document.getElementById('admin-add-card-btn');
       const adminAddTabBtn = document.getElementById('admin-add-tab-btn');
+      const adminAddNavlinkBtn = document.getElementById('admin-add-navlink-btn');
 
       function syncCustomSectionVisibility() {
         if (!customSectionWrapper || !customCardsContainer) return;
         const hasCards = customCardsContainer.children.length > 0;
         customSectionWrapper.classList.toggle('hidden', !hasCards);
-      }
-
-      function attachCardDeleteHandler(cardEl) {
-        const delBtn = cardEl.querySelector('.custom-card-delete-btn');
-        if (!delBtn) return;
-        delBtn.addEventListener('click', () => {
-          const cardId = cardEl.id;
-          if (cardId) {
-            document.querySelectorAll(`[data-custom-tab-target="${cardId}"]`).forEach((el) => el.remove());
-          }
-          cardEl.remove();
-          syncCustomSectionVisibility();
-          adminStatusMsg.textContent = 'Encadré supprimé. Clique sur "Publier sur le site" pour enregistrer.';
-        });
       }
 
       function createCustomCard({ withTab }) {
@@ -1090,77 +1266,44 @@
         card.className = 'rounded-3xl hud-card p-6 sm:p-8 shadow-cardDark scroll-mt-24 space-y-4';
         card.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <span data-editable="true" ${document.body.classList.contains('admin-active') ? 'contenteditable="true"' : ''} class="inline-flex items-center px-3 py-1 rounded-full bg-neonViolet/20 border border-neonViolet/50 text-purple-200 font-tactical text-xs font-bold uppercase tracking-widest">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-neonViolet/20 border border-neonViolet/50 text-purple-200 font-tactical text-xs font-bold uppercase tracking-widest">
               ${withTab ? 'Onglet Personnalisé' : 'Encadré Texte'}
             </span>
-            <button type="button" class="custom-card-delete-btn hidden items-center px-3 py-1 rounded-lg bg-red-950/80 hover:bg-red-900 border border-red-500/40 text-[11px] font-tactical font-bold uppercase tracking-wider text-red-200 cursor-pointer">
-              Supprimer
-            </button>
           </div>
-          <h3 data-custom-card-title="true" data-editable="true" ${document.body.classList.contains('admin-active') ? 'contenteditable="true"' : ''} class="font-display font-extrabold text-xl sm:text-3xl text-white">
+          <h3 data-custom-card-title="true" class="font-display font-extrabold text-xl sm:text-3xl text-white">
             ${defaultTitle}
           </h3>
-          <p data-editable="true" ${document.body.classList.contains('admin-active') ? 'contenteditable="true"' : ''} class="text-gray-300 text-sm sm:text-base leading-relaxed">
+          <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
             Clique ici pour écrire ton propre texte, tes annonces de terrain, ton briefing ou tes infos d'équipe dans le style exact de Rush and Die.
           </p>
         `;
 
         customCardsContainer.appendChild(card);
-        attachCardDeleteHandler(card);
         syncCustomSectionVisibility();
 
         if (withTab && desktopNav && mobileNavLinks) {
           const desktopLink = document.createElement('a');
           desktopLink.href = `#${cardId}`;
           desktopLink.setAttribute('data-custom-tab-target', cardId);
-          desktopLink.setAttribute('data-editable', 'true');
-          if (document.body.classList.contains('admin-active')) {
-            desktopLink.setAttribute('contenteditable', 'true');
-          }
           desktopLink.className = 'font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2';
           desktopLink.textContent = defaultTabLabel;
 
           const mobileLink = document.createElement('a');
           mobileLink.href = `#${cardId}`;
           mobileLink.setAttribute('data-custom-tab-target', cardId);
-          mobileLink.setAttribute('data-editable', 'true');
-          if (document.body.classList.contains('admin-active')) {
-            mobileLink.setAttribute('contenteditable', 'true');
-          }
           mobileLink.className = 'mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet';
           mobileLink.textContent = defaultTabLabel;
-
-          desktopLink.addEventListener('input', () => {
-            const titleEl = card.querySelector('[data-custom-card-title="true"]');
-            if (titleEl) titleEl.textContent = desktopLink.textContent.trim().toUpperCase();
-            mobileLink.textContent = desktopLink.textContent.trim();
-          });
 
           desktopNav.appendChild(desktopLink);
           mobileNavLinks.appendChild(mobileLink);
         }
 
+        makeEverythingEditable();
         adminStatusMsg.textContent = withTab
-          ? 'Nouvel onglet + encadré ajoutés ! Modifie leurs textes puis clique sur "Publier sur le site".'
-          : 'Nouvel encadré texte ajouté ! Clique dessus pour le modifier puis "Publier sur le site".';
+          ? 'Nouvel onglet + section ajoutés ! Modifie leurs textes puis clique sur "Publier sur GitHub".'
+          : 'Nouvel encadré ajouté ! Clique dessus pour le modifier puis "Publier sur GitHub".';
       }
 
-      // Ré-attacher les handlers après chargement du HTML depuis GitHub
-      document.querySelectorAll('[data-custom-card="true"]').forEach((card) => {
-        attachCardDeleteHandler(card);
-        const cardId = card.id;
-        if (cardId) {
-          const desktopLink = document.querySelector(`#desktop-nav [data-custom-tab-target="${cardId}"]`);
-          const mobileLink = document.querySelector(`#mobile-nav-links [data-custom-tab-target="${cardId}"]`);
-          if (desktopLink) {
-            desktopLink.addEventListener('input', () => {
-              const titleEl = card.querySelector('[data-custom-card-title="true"]');
-              if (titleEl) titleEl.textContent = desktopLink.textContent.trim().toUpperCase();
-              if (mobileLink) mobileLink.textContent = desktopLink.textContent.trim();
-            });
-          }
-        }
-      });
       syncCustomSectionVisibility();
 
       if (adminAddCardBtn) {
@@ -1169,10 +1312,28 @@
       if (adminAddTabBtn) {
         adminAddTabBtn.addEventListener('click', () => createCustomCard({ withTab: true }));
       }
+      if (adminAddNavlinkBtn && desktopNav && mobileNavLinks) {
+        adminAddNavlinkBtn.addEventListener('click', () => {
+          const desktopLink = document.createElement('a');
+          desktopLink.href = '#accueil';
+          desktopLink.className = 'font-tactical text-sm font-bold uppercase tracking-wider text-gray-300 hover:text-neonViolet transition py-2';
+          desktopLink.textContent = 'Nouveau Lien';
 
-      // 5. Système Admin Intégral & Publication GitHub
+          const mobileLink = document.createElement('a');
+          mobileLink.href = '#accueil';
+          mobileLink.className = 'mobile-nav-link block px-4 py-3 rounded-xl font-tactical text-base font-bold uppercase tracking-wider text-gray-200 hover:bg-anthracite hover:text-neonViolet';
+          mobileLink.textContent = 'Nouveau Lien';
+
+          desktopNav.appendChild(desktopLink);
+          mobileNavLinks.appendChild(mobileLink);
+          makeEverythingEditable();
+          selectElementForInspector(desktopLink);
+          adminStatusMsg.textContent = 'Nouveau lien ajouté au menu ! Modifie son nom et son raccourci ci-dessous.';
+        });
+      }
+
+      // 6. Panneau Admin & Publication GitHub
       const adminToolbar = document.getElementById('admin-toolbar');
-      const adminStatusMsg = document.getElementById('admin-status-msg');
       const openAdminLoginBtn = document.getElementById('open-admin-login-btn');
       const adminLoginModal = document.getElementById('admin-login-modal');
       const ghRepoInput = document.getElementById('gh-repo-input');
@@ -1189,6 +1350,8 @@
 
       const adminFormEditorBtn = document.getElementById('admin-form-editor-btn');
       const adminFormPanel = document.getElementById('admin-form-panel');
+      const adminPageTitleInput = document.getElementById('admin-page-title-input');
+      const adminSaveTitleBtn = document.getElementById('admin-save-title-btn');
       const adminOrganizerEmailInput = document.getElementById('admin-organizer-email-input');
       const adminSaveEmailBtn = document.getElementById('admin-save-email-btn');
       const phNomInput = document.getElementById('ph-nom-input');
@@ -1200,9 +1363,8 @@
       const adminSaveOptionsBtn = document.getElementById('admin-save-options-btn');
 
       function populateFormEditorInputs() {
-        if (adminOrganizerEmailInput) {
-          adminOrganizerEmailInput.value = getOrganizerEmail();
-        }
+        if (adminPageTitleInput) adminPageTitleInput.value = document.title;
+        if (adminOrganizerEmailInput) adminOrganizerEmailInput.value = getOrganizerEmail();
         if (phNomInput) phNomInput.value = document.getElementById('nom-prenom')?.placeholder || '';
         if (phPseudoInput) phPseudoInput.value = document.getElementById('pseudo')?.placeholder || '';
         if (phEmailInput) phEmailInput.value = document.getElementById('email-joueur')?.placeholder || '';
@@ -1224,6 +1386,15 @@
         });
       }
 
+      if (adminSaveTitleBtn && adminPageTitleInput) {
+        adminSaveTitleBtn.addEventListener('click', () => {
+          const newTitle = adminPageTitleInput.value.trim();
+          if (!newTitle) return;
+          document.title = newTitle;
+          adminStatusMsg.textContent = `Titre de l'onglet mis à jour : "${newTitle}". Clique sur "Publier sur GitHub".`;
+        });
+      }
+
       if (adminSaveEmailBtn && adminOrganizerEmailInput) {
         adminSaveEmailBtn.addEventListener('click', () => {
           const newEmail = adminOrganizerEmailInput.value.trim();
@@ -1234,7 +1405,7 @@
           document.body.setAttribute('data-organizer-email', newEmail);
           const fallbackBtn = document.getElementById('fallback-mail-btn');
           if (fallbackBtn) fallbackBtn.setAttribute('href', `mailto:${newEmail}`);
-          adminStatusMsg.textContent = `Email de réception réglé sur ${newEmail}. Clique sur "Publier sur le site".`;
+          adminStatusMsg.textContent = `Email de réception réglé sur ${newEmail}. Clique sur "Publier sur GitHub".`;
         });
       }
 
@@ -1250,7 +1421,7 @@
           if (emailEl && phEmailInput.value.trim()) emailEl.setAttribute('placeholder', phEmailInput.value.trim());
           if (equipeEl && phEquipeInput.value.trim()) equipeEl.setAttribute('placeholder', phEquipeInput.value.trim());
 
-          adminStatusMsg.textContent = 'Exemples des champs mis à jour ! Clique sur "Publier sur le site".';
+          adminStatusMsg.textContent = 'Exemples des champs mis à jour ! Clique sur "Publier sur GitHub".';
         });
       }
 
@@ -1277,7 +1448,7 @@
             opt.textContent = line;
             selectEl.appendChild(opt);
           });
-          adminStatusMsg.textContent = 'Options de réplique mises à jour ! Clique sur "Publier sur le site".';
+          adminStatusMsg.textContent = 'Options de réplique mises à jour ! Clique sur "Publier sur GitHub".';
         });
       }
 
@@ -1348,18 +1519,14 @@
         syncEventVisibilityUI();
         syncCustomSectionVisibility();
         populateFormEditorInputs();
-        document.querySelectorAll('[data-editable]').forEach((el) => {
-          el.setAttribute('contenteditable', 'true');
-        });
+        makeEverythingEditable();
       }
 
       function disableAdminMode() {
         document.body.classList.remove('admin-active');
         adminToolbar.classList.add('hidden');
         adminFormPanel?.classList.add('hidden');
-        document.querySelectorAll('[data-editable]').forEach((el) => {
-          el.removeAttribute('contenteditable');
-        });
+        clearAllEditable();
       }
 
       function openAdminDialog() {
@@ -1424,13 +1591,14 @@
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-white/[0.02] transition';
           tr.innerHTML = `
-            <td data-editable="true" contenteditable="true" class="py-4 px-5 sm:px-6 font-semibold text-white">Nouvelle catégorie</td>
-            <td class="py-4 px-5 sm:px-6"><span data-editable="true" contenteditable="true" class="px-3 py-1 rounded-lg bg-neonPurple/20 border border-neonPurple/40 font-display font-bold text-purple-200">≤ 1,00 J</span></td>
-            <td data-editable="true" contenteditable="true" class="py-4 px-5 sm:px-6">Semi-automatique</td>
-            <td data-editable="true" contenteditable="true" class="py-4 px-5 sm:px-6 text-gray-300">5 mètres</td>
+            <td class="py-4 px-5 sm:px-6 font-semibold text-white">Nouvelle catégorie</td>
+            <td class="py-4 px-5 sm:px-6"><span class="px-3 py-1 rounded-lg bg-neonPurple/20 border border-neonPurple/40 font-display font-bold text-purple-200">≤ 1,00 J</span></td>
+            <td class="py-4 px-5 sm:px-6">Semi-automatique</td>
+            <td class="py-4 px-5 sm:px-6 text-gray-300">5 mètres</td>
           `;
           tbody.appendChild(tr);
-          adminStatusMsg.textContent = 'Ligne ajoutée au tableau ! Clique sur "Publier sur le site" pour sauvegarder.';
+          makeEverythingEditable();
+          adminStatusMsg.textContent = 'Ligne ajoutée au tableau ! Clique sur "Publier sur GitHub" pour sauvegarder.';
         });
       }
 
@@ -1451,7 +1619,7 @@
             adminStatusMsg.textContent = 'Préparation du logo...';
             const optimizedLogo = await compressLogoFile(file, 400);
             applyCustomLogo(optimizedLogo);
-            adminStatusMsg.textContent = 'Nouveau logo appliqué ! Clique sur "Publier sur le site" pour enregistrer.';
+            adminStatusMsg.textContent = 'Nouveau logo appliqué ! Clique sur "Publier sur GitHub" pour enregistrer.';
           } catch (err) {
             adminStatusMsg.textContent = `Erreur logo : ${err.message}`;
           } finally {
@@ -1463,7 +1631,7 @@
       if (adminResetLogoBtn) {
         adminResetLogoBtn.addEventListener('click', () => {
           resetDefaultLogo();
-          adminStatusMsg.textContent = 'Logo par défaut restauré ! Clique sur "Publier sur le site" pour enregistrer.';
+          adminStatusMsg.textContent = 'Logo par défaut restauré ! Clique sur "Publier sur GitHub" pour enregistrer.';
         });
       }
 
@@ -1493,17 +1661,21 @@
             const clone = document.documentElement.cloneNode(true);
             clone.querySelector('body').classList.remove('admin-active');
             clone.querySelector('#admin-toolbar')?.classList.add('hidden');
+            clone.querySelector('#admin-inspector-bar')?.classList.add('hidden');
             clone.querySelector('#admin-form-panel')?.classList.add('hidden');
             clone.querySelector('#admin-login-modal')?.classList.add('hidden');
             clone.querySelector('#open-admin-login-btn')?.classList.add('hidden');
+            clone.querySelectorAll('.admin-selected-el').forEach((el) => el.classList.remove('admin-selected-el'));
             clone.querySelectorAll('[contenteditable]').forEach((el) => {
               el.removeAttribute('contenteditable');
+              el.removeAttribute('spellcheck');
             });
 
             const cleanHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
             const apiUrl = `https://api.github.com/repos/${repo}/contents/index.html`;
 
             const getRes = await fetch(apiUrl, {
+              cache: 'no-store',
               headers: {
                 'Authorization': `Bearer ${token}`,
                 'Accept': 'application/vnd.github+json'
@@ -1511,7 +1683,7 @@
             });
 
             if (!getRes.ok) {
-              throw new Error('Impossible d’accéder au dépôt. Vérifie ton Token GitHub.');
+              throw new Error('Impossible d’accéder au dépôt. Vérifie ton Token GitHub et ses droits Contents (Read & Write).');
             }
             const fileData = await getRes.json();
 
@@ -1523,30 +1695,31 @@
                 'Content-Type': 'application/json'
               },
               body: JSON.stringify({
-                message: 'Mise à jour depuis le panneau Admin du site',
+                message: 'Mise à jour depuis le panneau Admin intégral du site',
                 content: utf8ToBase64(cleanHtml),
                 sha: fileData.sha
               })
             });
 
             if (!putRes.ok) {
-              throw new Error('Échec de la mise à jour sur GitHub.');
+              const errJson = await putRes.json().catch(() => ({}));
+              throw new Error(errJson.message || 'Échec de la mise à jour sur GitHub.');
             }
 
-            adminStatusMsg.textContent = '✓ Publié ! Le site en ligne sera à jour dans ~45 secondes.';
+            adminStatusMsg.textContent = '✓ Publié sur GitHub ! Ton site sera à jour dans ~45 secondes.';
           } catch (err) {
             adminStatusMsg.textContent = `Erreur : ${err.message}`;
-            if (err.message.includes('Token')) {
+            if (err.message.includes('Token') || err.message.includes('Bad credentials')) {
               localStorage.removeItem(STORAGE_TOKEN_KEY);
             }
           } finally {
             adminPublishBtn.disabled = false;
-            adminPublishBtn.textContent = 'Publier sur le site';
+            adminPublishBtn.textContent = 'Publier sur GitHub';
           }
         });
       }
 
-      // 6. Formulaire d'inscription interactif (Nom + Pseudo + Email + Discord)
+      // 7. Formulaire d'inscription interactif
       const form = document.getElementById('registration-form');
       const submitBtn = document.getElementById('submit-btn');
       const errorBox = document.getElementById('form-error');
