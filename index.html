@@ -195,6 +195,9 @@
         <button type="button" id="admin-colors-toggle-btn" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-600 hover:to-indigo-600 border border-purple-300/60 text-xs font-tactical font-bold uppercase tracking-wider text-white cursor-pointer">
           Couleurs &amp; Presets
         </button>
+        <button type="button" id="admin-noel-tab-btn" class="px-2.5 py-2 rounded-xl bg-gradient-to-r from-red-700 to-amber-600 hover:from-red-600 hover:to-amber-500 border border-amber-300/70 text-xs font-tactical font-bold uppercase tracking-wider text-white cursor-pointer">
+          Thème Noël
+        </button>
         <button type="button" id="admin-add-tab-btn" class="px-2.5 py-2 rounded-xl bg-neonViolet/30 hover:bg-neonViolet/50 border border-neonViolet text-xs font-tactical font-bold uppercase tracking-wider text-white cursor-pointer">
           + Onglet &amp; Section
         </button>
@@ -232,7 +235,7 @@
     <!-- PANNEAU ADMIN COULEURS & PRESETS -->
     <div id="admin-theme-manager" class="hidden pt-3 border-t border-steel/80 space-y-3 text-xs">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <p class="font-display text-xs font-bold uppercase text-purple-300">Personnalisation complète des couleurs &amp; Presets</p>
+        <p id="theme-panel-heading" class="font-display text-xs font-bold uppercase text-purple-300">Personnalisation complète des couleurs &amp; Presets</p>
         <span class="text-[11px] text-gray-400">Aperçu instantané sur tout le site • Publie sur GitHub pour fixer pour tous les visiteurs</span>
       </div>
 
@@ -1078,6 +1081,14 @@
         "--text-main": "#f3f4f6",
         "--text-muted": "#9ca3af"
       },
+      "Noël Rush & Die (Rouge, Or & Sapin)": {
+        "--bg-main": "#0b1410",
+        "--bg-card": "#13241c",
+        "--primary-color": "#dc2626",
+        "--accent-color": "#fbbf24",
+        "--text-main": "#f8fafc",
+        "--text-muted": "#cbd5e1"
+      },
       "Ops Tactique (Vert Olive / Sable)": {
         "--bg-main": "#111410",
         "--bg-card": "#1b2019",
@@ -1120,6 +1131,16 @@
         '--text-muted': document.getElementById('picker-text-muted')
       };
 
+      const NOEL_PRESET_NAME = "Noël Rush & Die (Rouge, Or & Sapin)";
+      const NOEL_THEME = {
+        '--bg-main': '#0b1410',
+        '--bg-card': '#13241c',
+        '--primary-color': '#dc2626',
+        '--accent-color': '#fbbf24',
+        '--text-main': '#f8fafc',
+        '--text-muted': '#cbd5e1'
+      };
+
       const defaultPresets = {
         "Rush & Die (Violet Origine)": {
           '--bg-main': '#0a0a0c',
@@ -1129,6 +1150,7 @@
           '--text-main': '#f3f4f6',
           '--text-muted': '#9ca3af'
         },
+        [NOEL_PRESET_NAME]: NOEL_THEME,
         "Ops Tactique (Vert Olive / Sable)": {
           '--bg-main': '#111410',
           '--bg-card': '#1b2019',
@@ -1163,6 +1185,10 @@
         (publishedBundle && publishedBundle.presets) ||
         defaultPresets;
 
+      if (!savedPresets[NOEL_PRESET_NAME]) {
+        savedPresets[NOEL_PRESET_NAME] = NOEL_THEME;
+      }
+
       let currentActiveTheme =
         (publishedBundle && publishedBundle.activeTheme) ||
         JSON.parse(localStorage.getItem(STORAGE_ACTIVE_THEME_KEY) || 'null') ||
@@ -1188,7 +1214,6 @@
           }
         });
 
-        // Variables dérivées automatiques pour garder un contraste cohérent
         if (themeObj['--bg-main']) {
           document.documentElement.style.setProperty('--bg-abyss', shadeHex(themeObj['--bg-main'], 3));
         }
@@ -1225,11 +1250,31 @@
       });
 
       const adminColorsToggleBtn = document.getElementById('admin-colors-toggle-btn');
+      const adminNoelTabBtn = document.getElementById('admin-noel-tab-btn');
       const adminThemeManager = document.getElementById('admin-theme-manager');
+      const themePanelHeading = document.getElementById('theme-panel-heading');
 
       if (adminColorsToggleBtn && adminThemeManager) {
         adminColorsToggleBtn.addEventListener('click', () => {
+          if (themePanelHeading) {
+            themePanelHeading.textContent = 'Personnalisation complète des couleurs & Presets';
+          }
           adminThemeManager.classList.toggle('hidden');
+        });
+      }
+
+      if (adminNoelTabBtn && adminThemeManager) {
+        adminNoelTabBtn.addEventListener('click', () => {
+          const noelColors = savedPresets[NOEL_PRESET_NAME] || NOEL_THEME;
+          applyThemeColors(noelColors, true);
+          refreshPresetDropdown();
+          const select = document.getElementById('preset-select');
+          if (select) select.value = NOEL_PRESET_NAME;
+          if (themePanelHeading) {
+            themePanelHeading.textContent = 'Onglet Thème Noël — Rouge, Or & Sapin (modifiable & sauvegardable)';
+          }
+          adminThemeManager.classList.remove('hidden');
+          adminStatusMsg.textContent = 'Thème Noël appliqué (Rouge, Or & Sapin) ! Clique sur "Publier sur GitHub" pour l’activer en ligne.';
         });
       }
 
@@ -1306,7 +1351,7 @@
         }
       });
 
-      // 2. Modale Discord (si conservée pour usages secondaires)
+      // 2. Modale Discord
       const discordModal = document.getElementById('discord-modal');
       const closeDiscordBtn = document.getElementById('close-discord-modal');
 
@@ -1884,7 +1929,6 @@
               el.removeAttribute('spellcheck');
             });
 
-            // Sauvegarder le thème actif et tous les presets directement dans le HTML publié
             const themeDataEl = clone.querySelector('#published-theme-data');
             if (themeDataEl) {
               themeDataEl.textContent = JSON.stringify({
