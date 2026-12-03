@@ -472,159 +472,63 @@
 
   <main>
     <!-- ==================== 2. HERO SECTION ==================== -->
-    <section id="accueil" class="relative overflow-hidden pt-12 pb-20 sm:pt-20 sm:pb-28 lg:pt-24 lg:pb-32">
-      <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-neonPurple/20 blur-[140px]"></div>
-      <div aria-hidden="true" class="pointer-events-none absolute top-40 right-1/5 w-96 h-96 rounded-full bg-neonViolet/15 blur-[150px]"></div>
+    <section id="accueil" class="relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-24">
+      <div aria-hidden="true" class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 rounded-full bg-neonPurple/20 blur-[150px]" style="width:44rem;height:44rem;"></div>
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div class="lg:col-span-7 text-center lg:text-left space-y-6">
-            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-anthracite border border-neonViolet/40 text-purple-300 font-tactical text-xs sm:text-sm font-bold uppercase tracking-widest shadow-purpleGlow">
-              <span class="w-2 h-2 rounded-full bg-neonViolet animate-ping"></span>
-              <span>Nouvelle Association</span>
-            </div>
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
 
-            <h1 class="font-display font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight text-white leading-[1.08]">
-              <span>RUSH AND DIE</span>
-              <span class="block text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-neonViolet to-neonPurple mt-2">
-                ASSOCIATION D'AIRSOFT
-              </span>
-            </h1>
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-anthracite border border-neonViolet/40 text-purple-300 font-tactical text-xs sm:text-sm font-bold uppercase tracking-widest shadow-purpleGlow">
+          <span class="w-2 h-2 rounded-full bg-neonViolet animate-ping"></span>
+          <span>Nouvelle Association</span>
+        </div>
 
-            <p class="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              L'adrénaline du terrain, l'esprit d'équipe et le fair-play avant tout. Rejoignez notre escouade pour des scénarios dynamiques où chaque mouvement compte : avancez vite, couvrez vos alliés et vivez l'airsoft autrement.
-            </p>
+        <!-- LOGO GEANT (lu depuis le fichier logo.png du depot) -->
+        <!-- Pour regler le fondu des bords : change les deux "62%" (plus petit = plus de fondu) -->
+        <div class="relative mx-auto mt-6 max-w-3xl">
+          <div aria-hidden="true" class="absolute inset-0 rounded-full bg-neonPurple/25 blur-[120px]"></div>
+          <img id="hero-custom-logo" src="logo.png" alt="Emblème Rush and Die — Association d'airsoft" class="relative w-full h-auto kraken-float" style="-webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 62%, transparent 100%);">
+        </div>
 
-            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-              <a href="#inscription" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-display font-bold text-sm sm:text-base uppercase tracking-wider shadow-purpleStrong transition transform hover:-translate-y-0.5 text-center">
-                S'inscrire à la prochaine partie
-              </a>
-              <a href="https://discord.gg/machin" target="_blank" rel="noopener noreferrer" id="hero-discord-btn" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-anthracite hover:bg-steel border border-neonPurple/40 hover:border-neonViolet text-purple-200 font-display font-bold text-sm sm:text-base uppercase tracking-wider transition text-center cursor-pointer">
-                Rejoindre le Discord
-              </a>
-            </div>
+        <h1 class="font-display font-black text-2xl sm:text-4xl tracking-tight text-white mt-4">
+          REJOINS LA PROCHAINE PARTIE
+        </h1>
 
-            <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-6 max-w-lg mx-auto lg:mx-0">
-              <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
-                <div class="font-display text-lg sm:text-xl font-extrabold text-white">09h–17h</div>
-                <div class="font-tactical text-xs uppercase tracking-wider text-gray-400">Opération Jour</div>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
-                <div class="font-display text-lg sm:text-xl font-extrabold text-neonViolet">10 €</div>
-                <div class="font-tactical text-xs uppercase tracking-wider text-gray-400">PAF Journée</div>
-              </div>
-              <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
-                <div class="font-display text-lg sm:text-xl font-extrabold text-purple-300">100%</div>
-                <div class="font-tactical text-xs uppercase tracking-wider text-gray-400">Fair-Play</div>
-              </div>
-            </div>
-          </div>
+        <p class="text-gray-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mt-4">
+          L'adrénaline du terrain, l'esprit d'équipe et le fair-play avant tout. Avance vite, couvre tes alliés et vis l'airsoft autrement.
+        </p>
 
-          <div class="lg:col-span-5 flex justify-center">
-            <div class="relative w-full max-w-md rounded-3xl hud-card p-6 sm:p-8 shadow-purpleGlow">
-              <div class="flex items-center justify-between text-xs font-mono text-gray-400 mb-4">
-                <span class="text-neonViolet font-bold">UNIT // KRAKEN-UNIT</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-void border border-neonPurple/40 text-purple-300">EMBLÈME OFFICIEL</span>
-              </div>
-
-              <div id="hero-logo-container" data-logo-slot="true" title="Logo Rush and Die" class="relative mx-auto w-64 h-64 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-[#171226] via-[#0d0b14] to-void border-2 border-neonViolet/60 flex items-center justify-center shadow-purpleStrong overflow-hidden">
-                <img id="hero-custom-logo" src="" alt="Emblème Rush and Die" class="hidden w-full h-full object-contain p-3 kraken-float">
-                <svg id="hero-default-svg" viewBox="0 0 320 320" class="w-full h-full kraken-float" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Pieuvre Violette Tactique Rush and Die">
-                  <defs>
-                    <radialGradient id="krakenBgGlow" cx="0.5" cy="0.45" r="0.5">
-                      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.38"></stop>
-                      <stop offset="65%" stop-color="#6d28d9" stop-opacity="0.12"></stop>
-                      <stop offset="100%" stop-color="#0a0a0c" stop-opacity="0"></stop>
-                    </radialGradient>
-                    <linearGradient id="krakenHeadGrad" x1="115" y1="60" x2="205" y2="175" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#d8b4fe"></stop>
-                      <stop offset="40%" stop-color="#9333ea"></stop>
-                      <stop offset="100%" stop-color="#3b0764"></stop>
-                    </linearGradient>
-                    <linearGradient id="tentacleGrad" x1="80" y1="150" x2="240" y2="265" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stop-color="#a855f7"></stop>
-                      <stop offset="100%" stop-color="#4c1d95"></stop>
-                    </linearGradient>
-                    <linearGradient id="gunSteel" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stop-color="#cbd5e1"></stop>
-                      <stop offset="50%" stop-color="#64748b"></stop>
-                      <stop offset="100%" stop-color="#1e293b"></stop>
-                    </linearGradient>
-                    <path id="patchArcTop" d="M 48,160 A 112,112 0 1,1 272,160"></path>
-                    <path id="patchArcBottom" d="M 44,164 A 116,116 0 0,0 276,164"></path>
-                  </defs>
-                  <circle cx="160" cy="155" r="130" fill="url(#krakenBgGlow)"></circle>
-                  <circle cx="160" cy="160" r="144" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.55"></circle>
-                  <circle cx="160" cy="160" r="134" stroke="#3f3f46" stroke-width="1"></circle>
-                  <text fill="#f5f3ff" font-family="Orbitron, sans-serif" font-weight="800" font-size="18" letter-spacing="4">
-                    <textPath href="#patchArcTop" startOffset="50%" text-anchor="middle">RUSH AND DIE</textPath>
-                  </text>
-                  <text fill="#c084fc" font-family="Rajdhani, sans-serif" font-weight="700" font-size="15" letter-spacing="3">
-                    <textPath href="#patchArcBottom" startOffset="50%" text-anchor="middle">ASSOCIATION AIRSOFT</textPath>
-                  </text>
-                  <g opacity="0.85">
-                    <line x1="94" y1="98" x2="226" y2="232" stroke="#64748b" stroke-width="4" stroke-linecap="round"></line>
-                    <path d="M84 108 L94 98 L104 88" stroke="#c084fc" stroke-width="3" stroke-linecap="round"></path>
-                    <path d="M84 108 L78 90 L92 96" fill="#a855f7"></path>
-                    <path d="M94 98 L85 78 L101 89" fill="#e9d5ff"></path>
-                    <path d="M104 88 L100 73 L110 86" fill="#a855f7"></path>
-                    <line x1="226" y1="98" x2="94" y2="232" stroke="#64748b" stroke-width="4" stroke-linecap="round"></line>
-                    <path d="M216 88 L226 98 L236 108" stroke="#c084fc" stroke-width="3" stroke-linecap="round"></path>
-                    <path d="M216 88 L220 73 L210 86" fill="#a855f7"></path>
-                    <path d="M226 98 L235 78 L219 89" fill="#e9d5ff"></path>
-                    <path d="M236 108 L242 90 L228 96" fill="#a855f7"></path>
-                  </g>
-                  <path d="M110 176 C80 185 74 218 98 226 C112 230 120 214 113 203" stroke="#581c87" stroke-width="12" stroke-linecap="round"></path>
-                  <path d="M210 176 C240 185 246 218 222 226 C208 230 200 214 207 203" stroke="#581c87" stroke-width="12" stroke-linecap="round"></path>
-                  <path d="M120 124 C120 88 138 74 160 74 C182 74 200 88 200 124 C200 144 189 156 179 162 H141 C131 156 120 144 120 124Z" fill="url(#krakenHeadGrad)" stroke="#e9d5ff" stroke-width="2.5"></path>
-                  <path d="M138 92 C145 84 153 82 160 82" stroke="#f3e8ff" stroke-width="2.5" stroke-linecap="round" opacity="0.65"></path>
-                  <circle cx="182" cy="102" r="5" fill="#4c1d95" opacity="0.55"></circle>
-                  <circle cx="173" cy="91" r="3" fill="#4c1d95" opacity="0.55"></circle>
-                  <path d="M128 122 L152 132" stroke="#2e1065" stroke-width="5.5" stroke-linecap="round"></path>
-                  <path d="M192 122 L168 132" stroke="#2e1065" stroke-width="5.5" stroke-linecap="round"></path>
-                  <ellipse cx="143" cy="134" rx="11" ry="6" transform="rotate(14 143 134)" fill="#a855f7" opacity="0.4"></ellipse>
-                  <ellipse cx="143" cy="134" rx="8" ry="4" transform="rotate(14 143 134)" fill="#38bdf8"></ellipse>
-                  <ellipse cx="143" cy="134" rx="3.5" ry="1.8" transform="rotate(14 143 134)" fill="#ffffff"></ellipse>
-                  <ellipse cx="177" cy="134" rx="11" ry="6" transform="rotate(-14 177 134)" fill="#a855f7" opacity="0.4"></ellipse>
-                  <ellipse cx="177" cy="134" rx="8" ry="4" transform="rotate(-14 177 134)" fill="#38bdf8"></ellipse>
-                  <ellipse cx="177" cy="134" rx="3.5" ry="1.8" transform="rotate(-14 177 134)" fill="#ffffff"></ellipse>
-                  <path d="M134 160 C120 184 110 218 126 238 C134 248 148 240 142 226 C136 211 143 188 150 168" fill="url(#tentacleGrad)" stroke="#d8b4fe" stroke-width="2"></path>
-                  <path d="M151 162 C147 190 145 222 154 242 C158 250 162 250 166 242 C175 222 173 190 169 162" fill="#8b5cf6" stroke="#e9d5ff" stroke-width="2"></path>
-                  <path d="M186 160 C200 184 210 218 194 238 C186 248 172 240 178 226 C184 211 177 188 170 168" fill="url(#tentacleGrad)" stroke="#d8b4fe" stroke-width="2"></path>
-                  <circle cx="127" cy="212" r="2.2" fill="#f3e8ff"></circle>
-                  <circle cx="129" cy="224" r="2" fill="#f3e8ff"></circle>
-                  <circle cx="193" cy="212" r="2.2" fill="#f3e8ff"></circle>
-                  <circle cx="191" cy="224" r="2" fill="#f3e8ff"></circle>
-                  <g transform="translate(64, 126) rotate(-26)">
-                    <rect x="0" y="8" width="56" height="14" rx="2.5" fill="url(#gunSteel)" stroke="#e2e8f0" stroke-width="1.4"></rect>
-                    <line x1="7" y1="12" x2="49" y2="12" stroke="#94a3b8" stroke-width="1.2"></line>
-                    <path d="M38 22 L51 22 L55 47 L40 47 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"></path>
-                    <path d="M35 28 C46 26 56 28 56 33 C56 38 43 38 36 36" stroke="#c084fc" stroke-width="5.5" stroke-linecap="round"></path>
-                    <path d="M36 38 C46 37 55 39 55 43 C55 47 44 47 38 45" stroke="#9333ea" stroke-width="5" stroke-linecap="round"></path>
-                  </g>
-                  <g transform="translate(256, 126) scale(-1, 1) rotate(-26)">
-                    <rect x="0" y="8" width="56" height="14" rx="2.5" fill="url(#gunSteel)" stroke="#e2e8f0" stroke-width="1.4"></rect>
-                    <line x1="7" y1="12" x2="49" y2="12" stroke="#94a3b8" stroke-width="1.2"></line>
-                    <path d="M38 22 L51 22 L55 47 L40 47 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"></path>
-                    <path d="M35 28 C46 26 56 28 56 33 C56 38 43 38 36 36" stroke="#c084fc" stroke-width="5.5" stroke-linecap="round"></path>
-                    <path d="M36 38 C46 37 55 39 55 43 C55 47 44 47 38 45" stroke="#9333ea" stroke-width="5" stroke-linecap="round"></path>
-                  </g>
-                </svg>
-              </div>
-
-              <div class="mt-6 text-center space-y-1">
-                <p class="font-display text-sm font-bold tracking-widest text-white uppercase">
-                  RUSH AND DIE • KRAKEN SQUAD
-                </p>
-                <p class="font-tactical text-xs uppercase tracking-[0.22em] text-purple-300">
-                  Frappe Rapide • Cohésion • Respect
-                </p>
-              </div>
-            </div>
+        <!-- UN SEUL GROS BOUTON -->
+        <div class="mt-8">
+          <a href="#inscription" class="inline-block w-full sm:w-auto px-10 py-5 rounded-2xl bg-gradient-to-r from-neonPurple to-neonViolet hover:from-neonViolet hover:to-purple-400 text-white font-display font-bold text-base sm:text-lg uppercase tracking-wider shadow-purpleStrong transition transform hover:-translate-y-0.5 text-center">
+            S'inscrire à la prochaine partie
+          </a>
+          <div class="mt-4">
+            <a href="https://discord.gg/W5CnhTfcSc" target="_blank" rel="noopener noreferrer" id="hero-discord-btn" class="font-tactical text-sm font-bold uppercase tracking-wider text-purple-300 hover:text-white underline transition">
+              Ou rejoins-nous sur Discord
+            </a>
           </div>
         </div>
+
+        <!-- 3 INDICATEURS -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-10 max-w-lg mx-auto">
+          <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
+            <div class="font-display text-lg sm:text-xl font-extrabold text-white">09h–17h</div>
+            <div class="font-tactical text-xs uppercase tracking-wider text-gray-400">Opération Jour</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
+            <div class="font-display text-lg sm:text-xl font-extrabold text-neonViolet">10 €</div>
+            <div class="font-tactical text-xs uppercase tracking-wider text-gray-400">PAF Journée</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-anthracite/90 border border-steel">
+            <div class="font-display text-lg sm:text-xl font-extrabold text-purple-300">100%</div>
+            <div class="font-tactical text-xs uppercase tracking-wider text-gray-400">Fair-Play</div>
+          </div>
+        </div>
+
       </div>
     </section>
+
+
 
     <!-- ==================== 3. PRÉSENTATION DE L'ASSOCIATION ==================== -->
     <section id="association" class="py-16 sm:py-24 border-t border-steel bg-abyss/80">
